@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { COUNTRIES, countryName, loadFilms, useHash, useSaved, useSetting, type Data, type Film } from './lib'
+import { awardInfo, COUNTRIES, countryName, loadFilms, useHash, useSaved, useSetting, topAward, type Data, type Film } from './lib'
 import { LESSONS, type Lesson } from './data/lessons'
 import Poster from './Poster'
 import WorldMap from './WorldMap'
@@ -9,18 +9,21 @@ const TYPES_ES: Record<string, string> = { Tournage: 'Rodaje', Coulisses: 'Entre
 const note = (f: Film) => (f.imdb ? `IMDb ${f.imdb.toFixed(1).replace('.', ',')}` : f.rt != null ? `RT ${f.rt} %` : '')
 
 function Card({ film, seen, onSeen }: { film: Film; seen: boolean; onSeen?: () => void }) {
+  const top = topAward(film)
+  const badge = top && awardInfo(top.id)?.badge[top.won ? 'won' : 'nominated']
   const link = (
     <a className="card" href={`#film-${film.id}`}>
       <Poster film={film} />
       <b>{film.title}</b>
       <span>{countryName(film.country)}, {film.year}</span>
       <span className="note">{note(film)}{seen && ' · Vu'}</span>
+      {badge && <span className={top.won ? 'prize won' : 'prize'}>{badge}</span>}
     </a>
   )
   return onSeen ? <div className="cell">{link}<button className="mark" aria-pressed={seen} aria-label={`${seen ? 'Pas encore vu' : 'Déjà vu'} : ${film.title}`} onClick={onSeen}>{seen ? 'Pas encore vu' : 'Déjà vu'}</button></div> : link
 }
 
-type Filters = { country: string; genre: string; decade: string; sort: string }
+type Filters = { country: string; genre: string; decade: string; prize: string; sort: string }
 
 function Explore({ data, seen, toggle, f, set }: { data: Data; seen: string[]; toggle: ReturnType<typeof useSaved>['toggle']; f: Filters; set: (f: Filters) => void }) {
   const [hide, setHide] = useSetting('cineterra.masquer', 'oui')
@@ -30,7 +33,7 @@ function Explore({ data, seen, toggle, f, set }: { data: Data; seen: string[]; t
   const decades = useMemo(() => [...new Set(data.films.flatMap((x) => (x.year ? [Math.floor(x.year / 10) * 10] : [])))].sort((a, b) => b - a), [data])
   const score = (x: Film) => Math.max((x.imdb ?? 0) * 10, x.imdb ? 0 : x.rt ?? 0)
   const match = data.films
-    .filter((x) => (!f.country || x.country === f.country) && (!f.genre || x.genres.includes(f.genre)) && (!f.decade || (x.year && Math.floor(x.year / 10) * 10 === +f.decade)))
+    .filter((x) => (!f.country || x.country === f.country) && (!f.genre || x.genres.includes(f.genre)) && (!f.prize || x.awards?.some((a) => a.won || f.prize === 'tous')) && (!f.decade || (x.year && Math.floor(x.year / 10) * 10 === +f.decade)))
     .sort((a, b) => (f.sort === 'rt' ? (b.rt ?? 0) - (a.rt ?? 0) : f.sort === 'new' ? (b.year ?? 0) - (a.year ?? 0) : score(b) - score(a)))
   const list = hide === 'oui' ? match.filter((x) => !seen.includes(x.id)) : match
   const hidden = match.length - list.length
@@ -40,7 +43,7 @@ function Explore({ data, seen, toggle, f, set }: { data: Data; seen: string[]; t
     const fresh = list.filter((x) => !seen.includes(x.id)), pool = fresh.length ? fresh : list
     if (pool.length) location.hash = `film-${pool[Math.floor(Math.random() * pool.length)].id}`
   }
-  const active = f.country || f.genre || f.decade
+  const active = f.country || f.genre || f.decade || f.prize
   return (
     <>
       <section className="hero">
@@ -55,13 +58,14 @@ function Explore({ data, seen, toggle, f, set }: { data: Data; seen: string[]; t
         <div className="filters">
           <label>Genre<select id="genre" value={f.genre} onChange={(e) => change({ genre: e.target.value })}><option value="">Tous</option>{genres.map((g) => <option key={g}>{g}</option>)}</select></label>
           <label>Époque<select id="decade" value={f.decade} onChange={(e) => change({ decade: e.target.value })}><option value="">Toutes</option>{decades.map((d) => <option key={d} value={d}>Années {d}</option>)}</select></label>
+          <label>Prix<select id="prize" value={f.prize} onChange={(e) => change({ prize: e.target.value })}><option value="">Peu importe</option><option value="gagne">Films primés</option><option value="tous">Primés ou nommés</option></select></label>
           <label>Trier par<select id="sort" value={f.sort} onChange={(e) => change({ sort: e.target.value })}><option value="note">Meilleure note</option><option value="rt">Rotten Tomatoes</option><option value="new">Plus récents</option></select></label>
         </div>
         <button className="main" onClick={surprise} disabled={!list.length}>Surprends-moi</button>
         <h2>{list.length} film{list.length > 1 ? 's' : ''}{f.country && `, ${countryName(f.country)}`}</h2>
         {data.demo && <p className="small">Sélection de départ. Les notes IMDb et les affiches arriveront avec les clés TMDB et OMDb.</p>}
         <label className="check"><input id="hide" type="checkbox" checked={hide === 'oui'} onChange={(e) => setHide(e.target.checked ? 'oui' : 'non')} />Masquer les films déjà vus{hidden > 0 && ` (${hidden})`}</label>
-        {!list.length && <p>{hidden ? 'Tu as déjà tout vu ici.' : 'Aucun film ne correspond.'} {active && <button className="link" onClick={() => change({ country: '', genre: '', decade: '' })}>Effacer les filtres</button>}</p>}
+        {!list.length && <p>{hidden ? 'Tu as déjà tout vu ici.' : 'Aucun film ne correspond.'} {active && <button className="link" onClick={() => change({ country: '', genre: '', decade: '', prize: '' })}>Effacer les filtres</button>}</p>}
         <div className="grid">{list.slice(0, limit).map((x) => <Card key={x.id} film={x} seen={seen.includes(x.id)} onSeen={() => mark(x)} />)}</div>
         {last && seen.includes(last.id) && <div className="undo" role="status"><span>{last.title} est dans ton passeport.</span><button className="link" onClick={() => mark(last)}>Annuler</button></div>}
         {list.length > limit && <button className="ghost" onClick={() => setLimit(limit + PAGE)}>Voir plus de films</button>}
@@ -107,6 +111,17 @@ function FilmPage({ film, films, saved, toggle }: { film: Film; films: Film[] } 
         <a target="_blank" rel="noopener" href={`https://letterboxd.com/imdb/${film.imdbId}`}>Letterboxd</a>
         <a target="_blank" rel="noopener" href={`https://www.imdb.com/title/${film.imdbId}/`}>IMDb</a>
       </p>
+      {!!film.awards?.length && <section lang={lang}>
+        <h2>{es ? 'Sus premios, en contexto' : 'Ses prix, en contexte'}</h2>
+        <ul className="awards">{film.awards.map((a) => {
+          const x = awardInfo(a.id)?.[es ? 'es' : 'fr']
+          return x && <li key={a.id} className={a.won ? 'won' : ''}>
+            <b>{x.name}</b><span>{a.won ? (es ? 'Ganadora' : 'Gagné') : es ? 'Nominada' : 'Nommé'}{a.year && `, ${a.year}`}</span>
+            <p>{x.why}{!a.won && ` ${x.nominated}`}</p>
+          </li>
+        })}</ul>
+        <p className="small">{es ? 'Ganadoras y nominadas según ' : 'Gagnants et nommés d’après '}<a target="_blank" rel="noopener" href="https://www.wikidata.org/">Wikidata</a></p>
+      </section>}
       {t.facts.length > 0 && <section lang={lang}>
         <h2>{es ? '¿Lo sabías?' : <>Le savais-tu&nbsp;?</>}</h2>
         <ul className="facts">{t.facts.map((x, i) => <li key={x}><b>{es ? TYPES_ES[film.facts[i]?.type] ?? '' : film.facts[i].type}</b>{x}</li>)}</ul>
@@ -183,7 +198,7 @@ function Passport({ films, saved, restore }: { films: Film[] } & Pick<ReturnType
 export default function App() {
   const [data, setData] = useState<Data | null>(null)
   const [error, setError] = useState(false)
-  const [filters, setFilters] = useState<Filters>({ country: '', genre: '', decade: '', sort: 'note' })
+  const [filters, setFilters] = useState<Filters>({ country: '', genre: '', decade: '', prize: '', sort: 'note' })
   const hash = useHash()
   const store = useSaved()
   useEffect(() => { loadFilms().then(setData, () => setError(true)) }, [])

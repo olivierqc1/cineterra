@@ -13,6 +13,9 @@ App web de découverte de films du monde : carte, filtres, fiches avec fun facts
 - Ajouter un pays : une ligne dans `config/countries.json`, plus son point dans `dots` de `src/data/map.json`.
 - Le minimum de votes varie selon le pays, sinon les petits pays disparaissent.
 
+- Prix (`config/awards.json`) : gagnants et nommés viennent de Wikidata. Un film primé ou nommé passe avec 6,5 sur IMDb et moitié moins de votes. Chaque prix est toujours affiché avec son explication, en français et en espagnol.
+- `data/ecartes.json` : films déjà examinés et refusés, revus après 120 jours. Ça économise la limite OMDb.
+
 ## Règles
 - Aucun service payant : ne pas ajouter d'appel à une API d'IA (Claude ou autre). Olivier ne veut rien payer.
 - Aucun fun fact sans source. Les 20 premiers films ont des textes écrits d'après Wikipédia ; les suivants reçoivent des faits de Wikidata.

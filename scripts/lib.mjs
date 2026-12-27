@@ -1,6 +1,7 @@
 // Fonctions pures, testées dans scripts/lib.test.mjs.
 export const MIN_IMDB = 7
 export const MIN_RT = 80
+export const MIN_IMDB_AWARDED = 6.5 // films primés ou nommés, avec moitié moins de votes
 
 export function parseOmdb(d) {
   if (!d || d.Response === 'False') return null
@@ -9,9 +10,9 @@ export function parseOmdb(d) {
   return { imdb: num(d.imdbRating), imdbVotes: num(d.imdbVotes), rt: num(rt) }
 }
 
-export function isSelected(f, country) {
-  if ((f.imdbVotes ?? 0) < country.minImdbVotes) return false
-  return (f.imdb ?? 0) >= MIN_IMDB || (f.rt ?? 0) >= MIN_RT
+export function isSelected(f, country, awarded = false) {
+  if ((f.imdbVotes ?? 0) < country.minImdbVotes * (awarded ? 0.5 : 1)) return false
+  return (f.imdb ?? 0) >= (awarded ? MIN_IMDB_AWARDED : MIN_IMDB) || (f.rt ?? 0) >= MIN_RT
 }
 
 // Fun facts gratuits, tirés de Wikidata. `labels` associe un identifiant à ses noms { fr, es }.
@@ -35,6 +36,31 @@ export function wikidataFacts(claims, labels) {
     es.push(p.es + names.map((l) => l.es).join(', ') + '.')
   }
   return { facts, es }
+}
+
+// Requête Wikidata : films de nos pays qui ont gagné (P166) un prix ou y ont été nommés (P1411).
+export const awardQuery = (names, isoCodes) => `SELECT DISTINCT ?imdb ?iso ?won ?year WHERE {
+  VALUES ?name { ${names.map((n) => `${JSON.stringify(n)}@en`).join(' ')} }
+  ?award rdfs:label|skos:altLabel ?name .
+  VALUES (?p ?ps ?won) { (p:P166 ps:P166 1) (p:P1411 ps:P1411 0) }
+  ?film ?p ?s . ?s ?ps ?award .
+  VALUES ?iso { ${isoCodes.map((c) => JSON.stringify(c)).join(' ')} }
+  ?film wdt:P345 ?imdb ; wdt:P495/wdt:P297 ?iso .
+  OPTIONAL { ?s pq:P585 ?date . BIND(YEAR(?date) AS ?year) }
+}`
+
+// Une ligne par film : gagner l'emporte sur être nommé.
+export function readAwardRows(rows) {
+  const out = new Map()
+  for (const r of rows) {
+    const imdb = r.imdb?.value
+    if (!/^tt\d+$/.test(imdb ?? '')) continue
+    const won = r.won.value === '1', year = Number(r.year?.value) || null
+    const old = out.get(imdb) ?? { won: false, year: null, isos: [] }
+    const better = won && !old.won
+    out.set(imdb, { won: old.won || won, year: better ? year ?? old.year : old.year ?? (won === old.won ? year : null), isos: [...new Set([...old.isos, r.iso.value])] })
+  }
+  return out
 }
 
 export const isStale = (date, days, now = Date.now()) => !date || now - Date.parse(date) > days * 864e5

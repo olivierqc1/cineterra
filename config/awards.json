@@ -1,0 +1,292 @@
+[
+ {
+  "id": "cannes",
+  "names": [
+   "Palme d'Or"
+  ],
+  "badge": {
+   "won": "Palme d'or",
+   "nominated": "En compétition à Cannes"
+  },
+  "badgeEs": {
+   "won": "Palma de Oro",
+   "nominated": "En competición en Cannes"
+  },
+  "fr": {
+   "name": "Palme d'or, Festival de Cannes",
+   "why": "La récompense suprême du festival de cinéma le plus médiatisé du monde. Un jury d'artistes la décerne, pas le public : elle distingue souvent un regard de cinéaste plus qu'un succès en salles.",
+   "nominated": "En compétition, il faisait partie de la vingtaine de films choisis cette année-là."
+  },
+  "es": {
+   "name": "Palma de Oro, Festival de Cannes",
+   "why": "El máximo premio del festival de cine más mediático del mundo. La concede un jurado de artistas, no el público: suele distinguir la mirada de un cineasta más que un éxito de taquilla.",
+   "nominated": "En competición, formaba parte de la veintena de películas elegidas ese año."
+  }
+ },
+ {
+  "id": "venise",
+  "names": [
+   "Golden Lion"
+  ],
+  "badge": {
+   "won": "Lion d'or",
+   "nominated": "En compétition à Venise"
+  },
+  "badgeEs": {
+   "won": "León de Oro",
+   "nominated": "En competición en Venecia"
+  },
+  "fr": {
+   "name": "Lion d'or, Mostra de Venise",
+   "why": "La plus haute récompense du plus ancien festival de cinéma du monde, créé en 1932. Venise a beaucoup aidé à faire connaître le cinéma asiatique en Europe.",
+   "nominated": "En compétition, il faisait partie de la vingtaine de films choisis cette année-là."
+  },
+  "es": {
+   "name": "León de Oro, Mostra de Venecia",
+   "why": "El máximo premio del festival de cine más antiguo del mundo, creado en 1932. Venecia ayudó mucho a dar a conocer el cine asiático en Europa.",
+   "nominated": "En competición, formaba parte de la veintena de películas elegidas ese año."
+  }
+ },
+ {
+  "id": "berlin",
+  "names": [
+   "Golden Bear"
+  ],
+  "badge": {
+   "won": "Ours d'or",
+   "nominated": "En compétition à Berlin"
+  },
+  "badgeEs": {
+   "won": "Oso de Oro",
+   "nominated": "En competición en Berlín"
+  },
+  "fr": {
+   "name": "Ours d'or, Berlinale",
+   "why": "La plus haute récompense du Festival de Berlin, né en 1951 dans une ville divisée par la guerre froide. Il est réputé pour ses films politiques et sociaux.",
+   "nominated": "En compétition, il faisait partie de la vingtaine de films choisis cette année-là."
+  },
+  "es": {
+   "name": "Oso de Oro, Berlinale",
+   "why": "El máximo premio del Festival de Berlín, nacido en 1951 en una ciudad dividida por la Guerra Fría. Tiene fama de premiar películas políticas y sociales.",
+   "nominated": "En competición, formaba parte de la veintena de películas elegidas ese año."
+  }
+ },
+ {
+  "id": "oscar-film",
+  "names": [
+   "Academy Award for Best Picture"
+  ],
+  "badge": {
+   "won": "Oscar du meilleur film",
+   "nominated": "Nommé à l'Oscar du meilleur film"
+  },
+  "badgeEs": {
+   "won": "Óscar a la mejor película",
+   "nominated": "Nominada al Óscar a la mejor película"
+  },
+  "fr": {
+   "name": "Oscar du meilleur film",
+   "why": "Le prix le plus connu d'Hollywood, voté par des milliers de professionnels du cinéma. Les films qui ne sont pas en anglais y sont rares : Parasite a été le premier à gagner, en 2020.",
+   "nominated": "Nommé, il faisait partie des finalistes de l'année."
+  },
+  "es": {
+   "name": "Óscar a la mejor película",
+   "why": "El premio más famoso de Hollywood, votado por miles de profesionales del cine. Las películas que no son en inglés son raras aquí: Parásitos fue la primera en ganar, en 2020.",
+   "nominated": "Nominada, estaba entre las finalistas del año."
+  }
+ },
+ {
+  "id": "oscar-international",
+  "names": [
+   "Academy Award for Best International Feature Film",
+   "Academy Award for Best Foreign Language Film"
+  ],
+  "badge": {
+   "won": "Oscar du film international",
+   "nominated": "Nommé à l'Oscar du film international"
+  },
+  "badgeEs": {
+   "won": "Óscar internacional",
+   "nominated": "Nominada al Óscar internacional"
+  },
+  "fr": {
+   "name": "Oscar du meilleur film international",
+   "why": "Il récompense un film tourné surtout dans une autre langue que l'anglais. Traditionnellement, chaque pays propose un seul film par an : être choisi est déjà une première victoire.",
+   "nominated": "Nommé, il faisait partie des finalistes de l'année."
+  },
+  "es": {
+   "name": "Óscar a la mejor película internacional",
+   "why": "Premia una película rodada sobre todo en un idioma que no es el inglés. Tradicionalmente, cada país propone una sola película al año: ser elegida ya es una primera victoria.",
+   "nominated": "Nominada, estaba entre las finalistas del año."
+  }
+ },
+ {
+  "id": "oscar-realisation",
+  "names": [
+   "Academy Award for Best Director"
+  ],
+  "badge": {
+   "won": "Oscar de la réalisation",
+   "nominated": "Nommé à l'Oscar de la réalisation"
+  },
+  "badgeEs": {
+   "won": "Óscar a la dirección",
+   "nominated": "Nominada al Óscar a la dirección"
+  },
+  "fr": {
+   "name": "Oscar de la meilleure réalisation",
+   "why": "Il distingue la mise en scène : la façon de placer la caméra, de diriger les acteurs et de donner son rythme au film.",
+   "nominated": "Nommé, il faisait partie des finalistes de l'année."
+  },
+  "es": {
+   "name": "Óscar a la mejor dirección",
+   "why": "Distingue la puesta en escena: cómo se coloca la cámara, cómo se dirige a los actores y qué ritmo tiene la película.",
+   "nominated": "Nominada, estaba entre las finalistas del año."
+  }
+ },
+ {
+  "id": "oscar-animation",
+  "names": [
+   "Academy Award for Best Animated Feature"
+  ],
+  "badge": {
+   "won": "Oscar du film d'animation",
+   "nominated": "Nommé à l'Oscar de l'animation"
+  },
+  "badgeEs": {
+   "won": "Óscar de animación",
+   "nominated": "Nominada al Óscar de animación"
+  },
+  "fr": {
+   "name": "Oscar du meilleur film d'animation",
+   "why": "Une catégorie récente, créée en 2002 et souvent dominée par les grands studios américains.",
+   "nominated": "Nommé, il faisait partie des finalistes de l'année."
+  },
+  "es": {
+   "name": "Óscar a la mejor película de animación",
+   "why": "Una categoría reciente, creada en 2002 y dominada a menudo por los grandes estudios estadounidenses.",
+   "nominated": "Nominada, estaba entre las finalistas del año."
+  }
+ },
+ {
+  "id": "oscar-documentaire",
+  "names": [
+   "Academy Award for Best Documentary Feature",
+   "Academy Award for Best Documentary Feature Film"
+  ],
+  "badge": {
+   "won": "Oscar du documentaire",
+   "nominated": "Nommé à l'Oscar du documentaire"
+  },
+  "badgeEs": {
+   "won": "Óscar al documental",
+   "nominated": "Nominada al Óscar al documental"
+  },
+  "fr": {
+   "name": "Oscar du meilleur documentaire",
+   "why": "Il récompense un long métrage qui raconte le réel, quel que soit son pays.",
+   "nominated": "Nommé, il faisait partie des finalistes de l'année."
+  },
+  "es": {
+   "name": "Óscar al mejor documental",
+   "why": "Premia un largometraje que cuenta la realidad, sea cual sea su país.",
+   "nominated": "Nominada, estaba entre las finalistas del año."
+  }
+ },
+ {
+  "id": "bafta-film",
+  "names": [
+   "BAFTA Award for Best Film"
+  ],
+  "badge": {
+   "won": "BAFTA du meilleur film",
+   "nominated": "Nommé au BAFTA du meilleur film"
+  },
+  "badgeEs": {
+   "won": "BAFTA a la mejor película",
+   "nominated": "Nominada al BAFTA a la mejor película"
+  },
+  "fr": {
+   "name": "BAFTA du meilleur film",
+   "why": "Le principal prix du cinéma britannique. Les films étrangers peuvent concourir : Roma l'a gagné en 2019.",
+   "nominated": "Nommé, il faisait partie des finalistes de l'année."
+  },
+  "es": {
+   "name": "BAFTA a la mejor película",
+   "why": "El principal premio del cine británico. Las películas extranjeras pueden competir: Roma lo ganó en 2019.",
+   "nominated": "Nominada, estaba entre las finalistas del año."
+  }
+ },
+ {
+  "id": "bafta-etranger",
+  "names": [
+   "BAFTA Award for Best Film Not in the English Language"
+  ],
+  "badge": {
+   "won": "BAFTA du film étranger",
+   "nominated": "Nommé au BAFTA du film étranger"
+  },
+  "badgeEs": {
+   "won": "BAFTA extranjero",
+   "nominated": "Nominada al BAFTA extranjero"
+  },
+  "fr": {
+   "name": "BAFTA du meilleur film en langue étrangère",
+   "why": "Le choix des professionnels britanniques parmi les films qui ne sont pas en anglais.",
+   "nominated": "Nommé, il faisait partie des finalistes de l'année."
+  },
+  "es": {
+   "name": "BAFTA a la mejor película de habla no inglesa",
+   "why": "La elección de los profesionales británicos entre las películas que no son en inglés.",
+   "nominated": "Nominada, estaba entre las finalistas del año."
+  }
+ },
+ {
+  "id": "cesar-film",
+  "names": [
+   "César Award for Best Film"
+  ],
+  "badge": {
+   "won": "César du meilleur film",
+   "nominated": "Nommé au César du meilleur film"
+  },
+  "badgeEs": {
+   "won": "César a la mejor película",
+   "nominated": "Nominada al César a la mejor película"
+  },
+  "fr": {
+   "name": "César du meilleur film",
+   "why": "L'équivalent français des Oscars, remis depuis 1976 par les professionnels du cinéma en France.",
+   "nominated": "Nommé, il faisait partie des finalistes de l'année."
+  },
+  "es": {
+   "name": "César a la mejor película",
+   "why": "El equivalente francés de los Óscar, entregado desde 1976 por los profesionales del cine en Francia.",
+   "nominated": "Nominada, estaba entre las finalistas del año."
+  }
+ },
+ {
+  "id": "goya-film",
+  "names": [
+   "Goya Award for Best Film"
+  ],
+  "badge": {
+   "won": "Goya du meilleur film",
+   "nominated": "Nommé au Goya du meilleur film"
+  },
+  "badgeEs": {
+   "won": "Goya a la mejor película",
+   "nominated": "Nominada al Goya a la mejor película"
+  },
+  "fr": {
+   "name": "Goya du meilleur film",
+   "why": "Le grand prix du cinéma espagnol, remis depuis 1987 par l'Académie du cinéma. Son nom vient du peintre Francisco de Goya.",
+   "nominated": "Nommé, il faisait partie des finalistes de l'année."
+  },
+  "es": {
+   "name": "Goya a la mejor película",
+   "why": "El gran premio del cine español, entregado desde 1987 por la Academia de Cine. Su nombre viene del pintor Francisco de Goya.",
+   "nominated": "Nominada, estaba entre las finalistas del año."
+  }
+ }
+]

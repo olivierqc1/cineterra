@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { parseOmdb, isSelected, wikidataFacts, wikidataIds, isStale } from './lib.mjs'
+import { parseOmdb, isSelected, wikidataFacts, wikidataIds, isStale, awardQuery, readAwardRows } from './lib.mjs'
 
 test('parseOmdb lit les notes et tolère N/A', () => {
   assert.deepEqual(parseOmdb({ Response: 'True', imdbRating: '8.1', imdbVotes: '12,345', Ratings: [{ Source: 'Rotten Tomatoes', Value: '97%' }] }), { imdb: 8.1, imdbVotes: 12345, rt: 97 })
@@ -21,6 +21,22 @@ test('wikidataFacts donne les mêmes faits en français et en espagnol', () => {
   const out = wikidataFacts(claims, { Q1: { fr: 'Séville', es: 'Sevilla' }, Q3: { fr: 'Rome', es: 'Roma' }, Q4: { fr: 'Prix' } })
   assert.deepEqual(out, { facts: [{ type: 'Tournage', text: 'Lieux de tournage : Séville, Rome.' }], es: ['Lugares de rodaje: Sevilla, Roma.'] })
   assert.deepEqual(wikidataFacts(undefined, {}), { facts: [], es: [] })
+})
+test('un film primé profite de seuils plus souples, sans passer d’office', () => {
+  const fr = { minImdbVotes: 5000 }
+  assert.equal(isSelected({ imdb: 6.6, imdbVotes: 3000, rt: null }, fr, true), true)
+  assert.equal(isSelected({ imdb: 6.6, imdbVotes: 3000, rt: null }, fr), false)
+  assert.equal(isSelected({ imdb: 5.9, imdbVotes: 90000, rt: 50 }, fr, true), false)
+})
+test('readAwardRows : gagner l’emporte sur être nommé', () => {
+  const row = (imdb, won, iso, year) => ({ imdb: { value: imdb }, won: { value: String(won) }, iso: { value: iso }, ...(year && { year: { value: String(year) } }) })
+  const nom = row('tt1', 0, 'FR', 2018), win = row('tt1', 1, 'IT', 2019)
+  for (const rows of [[nom, win], [win, nom]]) {
+    const a = readAwardRows(rows).get('tt1')
+    assert.deepEqual([a.won, a.year, a.isos.sort()], [true, 2019, ['FR', 'IT']])
+  }
+  assert.equal(readAwardRows([row('nm5', 1, 'FR')]).size, 0)
+  assert.match(awardQuery(["Palme d'Or"], ['FR', 'IR']), /"Palme d'Or"@en[\s\S]*"FR" "IR"/)
 })
 test('isStale', () => {
   assert.equal(isStale(null, 30), true)
