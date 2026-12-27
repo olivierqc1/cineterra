@@ -6,6 +6,7 @@ export type Film = {
   genres: string[]; runtime: number | null; director: string | null; cinematographer: string | null
   imdb: number | null; imdbVotes: number | null; rt: number | null; poster: string | null; trailer: string | null
   synopsis: string; facts: { type: string; text: string }[]; watch: string[]; source: string | null
+  es?: { title: string; synopsis: string; facts: string[]; watch: string[] }
 }
 export type Data = { updatedAt: string; demo: boolean; films: Film[] }
 
@@ -35,6 +36,13 @@ export function useSaved() {
     return next
   })
   return { saved, toggle }
+}
+
+const read = (key: string) => { try { return localStorage.getItem(key) } catch { return null } }
+export function useSetting(key: string, initial: string) {
+  const [value, set] = useState(() => read(key) ?? initial)
+  useEffect(() => { try { localStorage.setItem(key, value) } catch { /* stockage indisponible */ } }, [key, value])
+  return [value, set] as const
 }
 
 export function useHash() {

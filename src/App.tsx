@@ -1,14 +1,15 @@
 import { useEffect, useMemo, useState } from 'react'
-import { COUNTRIES, countryName, loadFilms, useHash, useSaved, type Data, type Film } from './lib'
+import { COUNTRIES, countryName, loadFilms, useHash, useSaved, useSetting, type Data, type Film } from './lib'
 import { LESSONS, type Lesson } from './data/lessons'
 import Poster from './Poster'
 import WorldMap from './WorldMap'
 
 const PAGE = 24
+const TYPES_ES: Record<string, string> = { Tournage: 'Rodaje', Coulisses: 'Entre bastidores', Musique: 'Música', Casting: 'Reparto', Hommage: 'Homenaje', Production: 'Producción', Montage: 'Montaje', Image: 'Imagen', Scénario: 'Guion', Technique: 'Técnica', Lumière: 'Luz', Décor: 'Decorado', Censure: 'Censura', Origine: 'Origen', Son: 'Sonido', Préparation: 'Preparación', Récompense: 'Premio', Règles: 'Reglas' }
 const note = (f: Film) => (f.imdb ? `IMDb ${f.imdb.toFixed(1).replace('.', ',')}` : f.rt != null ? `RT ${f.rt} %` : '')
 
-function Card({ film, seen }: { film: Film; seen: boolean }) {
-  return (
+function Card({ film, seen, onSeen }: { film: Film; seen: boolean; onSeen?: () => void }) {
+  const link = (
     <a className="card" href={`#film-${film.id}`}>
       <Poster film={film} />
       <b>{film.title}</b>
@@ -16,18 +17,24 @@ function Card({ film, seen }: { film: Film; seen: boolean }) {
       <span className="note">{note(film)}{seen && ' · Vu'}</span>
     </a>
   )
+  return onSeen ? <div className="cell">{link}<button className="mark" aria-pressed={seen} aria-label={`${seen ? 'Pas encore vu' : 'Déjà vu'} : ${film.title}`} onClick={onSeen}>{seen ? 'Pas encore vu' : 'Déjà vu'}</button></div> : link
 }
 
 type Filters = { country: string; genre: string; decade: string; sort: string }
 
-function Explore({ data, seen, f, set }: { data: Data; seen: string[]; f: Filters; set: (f: Filters) => void }) {
+function Explore({ data, seen, toggle, f, set }: { data: Data; seen: string[]; toggle: ReturnType<typeof useSaved>['toggle']; f: Filters; set: (f: Filters) => void }) {
+  const [hide, setHide] = useSetting('cineterra.masquer', 'oui')
+  const [last, setLast] = useState<Film | null>(null)
   const [limit, setLimit] = useState(PAGE)
   const genres = useMemo(() => [...new Set(data.films.flatMap((x) => x.genres))].sort((a, b) => a.localeCompare(b, 'fr')), [data])
   const decades = useMemo(() => [...new Set(data.films.flatMap((x) => (x.year ? [Math.floor(x.year / 10) * 10] : [])))].sort((a, b) => b - a), [data])
   const score = (x: Film) => Math.max((x.imdb ?? 0) * 10, x.imdb ? 0 : x.rt ?? 0)
-  const list = data.films
+  const match = data.films
     .filter((x) => (!f.country || x.country === f.country) && (!f.genre || x.genres.includes(f.genre)) && (!f.decade || (x.year && Math.floor(x.year / 10) * 10 === +f.decade)))
     .sort((a, b) => (f.sort === 'rt' ? (b.rt ?? 0) - (a.rt ?? 0) : f.sort === 'new' ? (b.year ?? 0) - (a.year ?? 0) : score(b) - score(a)))
+  const list = hide === 'oui' ? match.filter((x) => !seen.includes(x.id)) : match
+  const hidden = match.length - list.length
+  const mark = (x: Film) => { setLast(seen.includes(x.id) ? null : x); toggle('seen', x.id) }
   const change = (p: Partial<Filters>) => { set({ ...f, ...p }); setLimit(PAGE) }
   const surprise = () => {
     const fresh = list.filter((x) => !seen.includes(x.id)), pool = fresh.length ? fresh : list
@@ -53,8 +60,10 @@ function Explore({ data, seen, f, set }: { data: Data; seen: string[]; f: Filter
         <button className="main" onClick={surprise} disabled={!list.length}>Surprends-moi</button>
         <h2>{list.length} film{list.length > 1 ? 's' : ''}{f.country && `, ${countryName(f.country)}`}</h2>
         {data.demo && <p className="small">Sélection de départ. Les notes IMDb et les affiches arriveront avec les clés TMDB et OMDb.</p>}
-        {!list.length && <p>Aucun film ne correspond. {active && <button className="link" onClick={() => change({ country: '', genre: '', decade: '' })}>Effacer les filtres</button>}</p>}
-        <div className="grid">{list.slice(0, limit).map((x) => <Card key={x.id} film={x} seen={seen.includes(x.id)} />)}</div>
+        <label className="check"><input id="hide" type="checkbox" checked={hide === 'oui'} onChange={(e) => setHide(e.target.checked ? 'oui' : 'non')} />Masquer les films déjà vus{hidden > 0 && ` (${hidden})`}</label>
+        {!list.length && <p>{hidden ? 'Tu as déjà tout vu ici.' : 'Aucun film ne correspond.'} {active && <button className="link" onClick={() => change({ country: '', genre: '', decade: '' })}>Effacer les filtres</button>}</p>}
+        <div className="grid">{list.slice(0, limit).map((x) => <Card key={x.id} film={x} seen={seen.includes(x.id)} onSeen={() => mark(x)} />)}</div>
+        {last && seen.includes(last.id) && <div className="undo" role="status"><span>{last.title} est dans ton passeport.</span><button className="link" onClick={() => mark(last)}>Annuler</button></div>}
         {list.length > limit && <button className="ghost" onClick={() => setLimit(limit + PAGE)}>Voir plus de films</button>}
       </section>
     </>
@@ -62,6 +71,9 @@ function Explore({ data, seen, f, set }: { data: Data; seen: string[]; f: Filter
 }
 
 function FilmPage({ film, films, saved, toggle }: { film: Film; films: Film[] } & ReturnType<typeof useSaved>) {
+  const [lang, setLang] = useSetting('cineterra.langue', 'fr')
+  const es = lang === 'es' ? film.es : undefined
+  const t = es ?? { title: film.title, synopsis: film.synopsis, facts: film.facts.map((x) => x.text), watch: film.watch }
   const seen = saved.seen.includes(film.id), later = saved.later.includes(film.id)
   const lesson = LESSONS.find((l) => l.films.includes(film.id))
   const near = films.filter((x) => x.id !== film.id && !saved.seen.includes(x.id))
@@ -74,8 +86,8 @@ function FilmPage({ film, films, saved, toggle }: { film: Film; films: Film[] } 
       <div className="top">
         <Poster film={film} big />
         <div>
-          <h1>{film.title}</h1>
-          {film.originalTitle !== film.title && <p className="orig">{film.originalTitle}</p>}
+          <h1 lang={lang}>{t.title}</h1>
+          {film.originalTitle !== t.title && <p className="orig">{film.originalTitle}</p>}
           <p>{[countryName(film.country), film.year, film.runtime && `${film.runtime} min`].filter(Boolean).join(', ')}<br />{film.genres.join(', ')}</p>
           <dl className="scores">
             <div><dt>IMDb</dt><dd>{film.imdb ? film.imdb.toFixed(1).replace('.', ',') : <small>à venir</small>}</dd></div>
@@ -87,19 +99,20 @@ function FilmPage({ film, films, saved, toggle }: { film: Film; films: Film[] } 
         <button className="main" aria-pressed={seen} onClick={() => toggle('seen', film.id)}>{seen ? 'Vu, dans ton passeport' : 'Je l’ai vu'}</button>
         {!seen && <button className="ghost" aria-pressed={later} onClick={() => toggle('later', film.id)}>{later ? 'Dans ta liste' : 'À voir plus tard'}</button>}
       </div>
-      <p className="syn">{film.synopsis || 'Pas encore de résumé en français.'}</p>
+      <div className="lang" role="group" aria-label="Langue de la fiche">{[['fr', 'Français'], ['es', 'Español']].map(([k, n]) => <button key={k} lang={k} aria-pressed={lang === k} onClick={() => setLang(k)}>{n}</button>)}</div>
+      <p className="syn" lang={lang}>{t.synopsis || (es ? 'Todavía no hay resumen en español.' : 'Pas encore de résumé en français.')}</p>
       <p className="small">{film.director && <>Réalisation : {film.director}. </>}{film.cinematographer && <>Image : {film.cinematographer}.</>}</p>
       <p className="links">
         <a target="_blank" rel="noopener" href={film.trailer ? `https://www.youtube.com/watch?v=${film.trailer}` : `https://www.youtube.com/results?search_query=${q}`}>Bande-annonce</a>
         <a target="_blank" rel="noopener" href={`https://letterboxd.com/imdb/${film.imdbId}`}>Letterboxd</a>
         <a target="_blank" rel="noopener" href={`https://www.imdb.com/title/${film.imdbId}/`}>IMDb</a>
       </p>
-      {film.facts.length > 0 && <section>
-        <h2>Le savais-tu&nbsp;?</h2>
-        <ul className="facts">{film.facts.map((x) => <li key={x.text}><b>{x.type}</b>{x.text}</li>)}</ul>
-        {film.source && <p className="small">Source : <a target="_blank" rel="noopener" href={film.source}>article Wikipédia du film</a></p>}
+      {t.facts.length > 0 && <section lang={lang}>
+        <h2>{es ? '¿Lo sabías?' : <>Le savais-tu&nbsp;?</>}</h2>
+        <ul className="facts">{t.facts.map((x, i) => <li key={x}><b>{es ? TYPES_ES[film.facts[i]?.type] ?? '' : film.facts[i].type}</b>{x}</li>)}</ul>
+        {film.source && <p className="small">{es ? 'Fuente: ' : 'Source : '}<a target="_blank" rel="noopener" href={film.source}>{film.source.includes('wikidata') ? 'Wikidata' : es ? 'Wikipedia' : 'article Wikipédia du film'}</a></p>}
       </section>}
-      {film.watch.length > 0 && <section className="look"><h2>À remarquer en regardant</h2><ul>{film.watch.map((x) => <li key={x}>{x}</li>)}</ul></section>}
+      {t.watch.length > 0 && <section className="look" lang={lang}><h2>{es ? 'Fíjate mientras la ves' : 'À remarquer en regardant'}</h2><ul>{t.watch.map((x) => <li key={x}>{x}</li>)}</ul></section>}
       {lesson && <p><a href={`#lecon-${lesson.id}`}>Leçon liée : {lesson.title}</a></p>}
       {near.length > 0 && <section><h2>Dans le même esprit</h2><div className="grid">{near.map(({ x }) => <Card key={x.id} film={x} seen={false} />)}</div></section>}
     </article>
@@ -169,9 +182,9 @@ export default function App() {
         {data && (film ? <FilmPage key={film.id} film={film} films={data.films} {...store} />
           : tab === 'apprendre' ? <section className="wrap learn"><h1>Apprends à regarder</h1><p>Six courants, ce qui les rend uniques et les films pour commencer.</p>{LESSONS.map((l, i) => <LessonBlock key={l.id + lessonId} l={l} films={data.films} seen={store.saved.seen} open={lessonId ? l.id === lessonId : i === 0} />)}</section>
           : tab === 'passeport' ? <Passport films={data.films} saved={store.saved} />
-          : <Explore data={data} seen={store.saved.seen} f={filters} set={setFilters} />)}
+          : <Explore data={data} seen={store.saved.seen} toggle={store.toggle} f={filters} set={setFilters} />)}
       </main>
-      <footer className="small">Ce produit utilise l’API TMDB mais n’est ni approuvé ni certifié par TMDB. Notes via OMDb. Fun facts d’après Wikipédia (CC BY-SA).</footer>
+      <footer className="small">Ce produit utilise l’API TMDB mais n’est ni approuvé ni certifié par TMDB. Notes via OMDb. Fun facts d’après Wikipédia (CC BY-SA) et Wikidata.</footer>
     </>
   )
 }

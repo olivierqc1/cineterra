@@ -41,7 +41,20 @@
     "Le silence. Sans musique pour te guider, écoute les pas, le vent et le fusain sur le papier."
    ],
    "source": "https://en.wikipedia.org/wiki/Portrait_of_a_Lady_on_Fire",
-   "ratingsAt": null
+   "ratingsAt": null,
+   "es": {
+    "title": "Retrato de una mujer en llamas",
+    "synopsis": "Bretaña, siglo XVIII. Una pintora debe hacer en secreto el retrato de una joven que se niega a posar.",
+    "facts": [
+     "La película se rodó en 38 días, entre Saint-Pierre-Quiberon y un castillo de Seine-et-Marne.",
+     "Las manos que pintan en pantalla son las de la artista Hélène Delmaire, que trabajaba 16 horas al día durante el rodaje.",
+     "No hay una banda sonora clásica: solo una pieza original, cantada a capela y marcada con palmas."
+    ],
+    "watch": [
+     "La luz de las velas: Sciamma cita Barry Lyndon como influencia.",
+     "El silencio. Sin música que te guíe, escucha los pasos, el viento y el carboncillo sobre el papel."
+    ]
+   }
   },
   {
    "id": "tt0053198",
@@ -81,7 +94,20 @@
     "La différence entre les intérieurs étroits et les scènes de rue."
    ],
    "source": "https://en.wikipedia.org/wiki/The_400_Blows",
-   "ratingsAt": null
+   "ratingsAt": null,
+   "es": {
+    "title": "Los cuatrocientos golpes",
+    "synopsis": "En París, Antoine, un niño poco querido, encadena travesuras y fugas.",
+    "facts": [
+     "La mayor parte se rodó en las calles de París, y las escenas junto al mar, en Normandía.",
+     "Jacques Demy hace de policía, y se oyen las voces de Godard y Belmondo sin verlos.",
+     "Una escena de la escuela está tomada casi tal cual de Cero en conducta, de Jean Vigo."
+    ],
+    "watch": [
+     "El formato muy ancho (DyaliScope): mira cómo la ciudad aplasta o libera a Antoine.",
+     "La diferencia entre los interiores estrechos y las escenas en la calle."
+    ]
+   }
   },
   {
    "id": "tt0040522",
@@ -121,7 +147,20 @@
     "Les visages et les démarches : ce ne sont pas des acteurs de métier."
    ],
    "source": "https://en.wikipedia.org/wiki/Bicycle_Thieves",
-   "ratingsAt": null
+   "ratingsAt": null,
+   "es": {
+    "title": "Ladrón de bicicletas",
+    "synopsis": "En la Roma de posguerra, un padre necesita su bicicleta para trabajar. Se la roban.",
+    "facts": [
+     "Lamberto Maggiorani, el protagonista, era obrero de fábrica y no era actor.",
+     "De Sica descubrió al pequeño Enzo Staiola entre los curiosos que miraban el rodaje en la calle.",
+     "Ningún estudio quería la película: De Sica consiguió el dinero entre amigos."
+    ],
+    "watch": [
+     "Todo está rodado en escenarios reales, sin estudio: Roma es casi un personaje.",
+     "Las caras y la manera de andar: no son actores profesionales."
+    ]
+   }
   },
   {
    "id": "tt0095765",
@@ -162,7 +201,20 @@
     "La place du village, qui change avec les années."
    ],
    "source": "https://en.wikipedia.org/wiki/Cinema_Paradiso",
-   "ratingsAt": null
+   "ratingsAt": null,
+   "es": {
+    "title": "Cinema Paradiso",
+    "synopsis": "Un cineasta recuerda su infancia en Sicilia y su amistad con el proyeccionista del pueblo.",
+    "facts": [
+     "Tornatore rodó sobre todo en Bagheria, su ciudad natal. La plaza del pueblo está en Palazzo Adriano.",
+     "Ennio Morricone compuso la música con su hijo Andrea. Después trabajó con Tornatore hasta su muerte en 2020.",
+     "La versión internacional de 124 minutos nació tras un fracaso en los cines de Italia, donde la película duraba 155 minutos."
+    ],
+    "watch": [
+     "El regreso del tema musical: fíjate en los recuerdos a los que acompaña.",
+     "La plaza del pueblo, que cambia con los años."
+    ]
+   }
   },
   {
    "id": "tt0070040",
@@ -203,7 +255,20 @@
     "Le regard d'Ana : l'histoire se raconte à sa hauteur."
    ],
    "source": "https://en.wikipedia.org/wiki/The_Spirit_of_the_Beehive",
-   "ratingsAt": null
+   "ratingsAt": null,
+   "es": {
+    "title": "El espíritu de la colmena",
+    "synopsis": "Castilla, 1940. Después de ver Frankenstein, una niña sale en busca del monstruo.",
+    "facts": [
+     "El director de fotografía, Luis Cuadrado, estaba perdiendo la vista durante el rodaje.",
+     "Los personajes llevan el nombre de sus actores: Ana Torrent, de siete años, se liaba con dos nombres.",
+     "La película se rodó en Hoyuelos, un pueblo de la provincia de Segovia."
+    ],
+    "watch": [
+     "La luz dentro de la casa y su relación con la colmena.",
+     "La mirada de Ana: la historia se cuenta a su altura."
+    ]
+   }
   },
   {
    "id": "tt0095675",
@@ -240,7 +305,19 @@
     "Le rythme de comédie de théâtre, avec ses portes, ses téléphones et ses entrées."
    ],
    "source": "https://en.wikipedia.org/wiki/Women_on_the_Verge_of_a_Nervous_Breakdown",
-   "ratingsAt": null
+   "ratingsAt": null,
+   "es": {
+    "title": "Mujeres al borde de un ataque de nervios",
+    "synopsis": "Abandonada por su amante, una actriz ve desfilar por su casa a una galería de personajes a punto de estallar.",
+    "facts": [
+     "La película costó unos 700 000 dólares.",
+     "Antonio Banderas y Rossy de Palma tienen papeles secundarios."
+    ],
+    "watch": [
+     "Los colores vivos de los decorados y el vestuario: sigue un color de una escena a otra.",
+     "El ritmo de comedia teatral, con sus puertas, sus teléfonos y sus entradas."
+    ]
+   }
   },
   {
    "id": "tt0046438",
@@ -280,7 +357,20 @@
     "Les raccords de regard : quand deux personnes se parlent, leurs yeux ne vont pas toujours où tu l'attends."
    ],
    "source": "https://en.wikipedia.org/wiki/Tokyo_Story",
-   "ratingsAt": null
+   "ratingsAt": null,
+   "es": {
+    "title": "Cuentos de Tokio",
+    "synopsis": "Una pareja mayor visita a sus hijos en Tokio. Ellos apenas tienen tiempo para atenderlos.",
+    "facts": [
+     "La cámara casi nunca se mueve. El crítico Roger Ebert solo contó un movimiento.",
+     "El guion se escribió en 103 días en una posada tradicional de Chigasaki.",
+     "Ozu ignora a menudo la regla de los 180 grados, una base del montaje clásico."
+    ],
+    "watch": [
+     "La cámara, colocada muy baja en las habitaciones.",
+     "Las miradas: cuando dos personas hablan, sus ojos no siempre van adonde esperas."
+    ]
+   }
   },
   {
    "id": "tt0042876",
@@ -322,7 +412,20 @@
     "La façon dont chaque version de l'histoire change le jeu des acteurs."
    ],
    "source": "https://en.wikipedia.org/wiki/Rashomon",
-   "ratingsAt": null
+   "ratingsAt": null,
+   "es": {
+    "title": "Rashomon",
+    "synopsis": "Un crimen en un bosque, varios testigos y otras tantas versiones de los hechos.",
+    "facts": [
+     "Kurosawa y Miyagawa apuntaron la cámara hacia el sol, algo que se consideraba tabú.",
+     "El agua no se veía bien en la imagen: tiñeron la lluvia con tinta negra.",
+     "En el bosque, ocho espejos reflejaban la luz del sol sobre los actores."
+    ],
+    "watch": [
+     "Las sombras de hojas en los rostros, logradas con una red cubierta de follaje.",
+     "Cómo cambia la interpretación de los actores en cada versión de la historia."
+    ]
+   }
   },
   {
    "id": "tt6751668",
@@ -364,7 +467,20 @@
     "Les lignes verticales du décor qui séparent les personnages."
    ],
    "source": "https://en.wikipedia.org/wiki/Parasite_(2019_film)",
-   "ratingsAt": null
+   "ratingsAt": null,
+   "es": {
+    "title": "Parásitos",
+    "synopsis": "Una familia pobre de Seúl se introduce, miembro a miembro, al servicio de una familia rica.",
+    "facts": [
+     "La casa de los Park no existe: es un decorado, con la planta baja y el jardín construidos en un terreno vacío.",
+     "La película se montó con Final Cut Pro 7, un programa que no se actualizaba desde 2011.",
+     "Algunos planos unen dos tomas distintas de la misma escena."
+    ],
+    "watch": [
+     "Las escaleras y los niveles: ¿quién sube y quién baja?",
+     "Las líneas verticales del decorado que separan a los personajes."
+    ]
+   }
   },
   {
    "id": "tt0364569",
@@ -406,7 +522,20 @@
     "Les motifs répétés des murs et des tissus."
    ],
    "source": "https://en.wikipedia.org/wiki/Oldboy_(2003_film)",
-   "ratingsAt": null
+   "ratingsAt": null,
+   "es": {
+    "title": "Oldboy",
+    "synopsis": "Encerrado quince años sin saber por qué, un hombre es liberado y busca al responsable. Película violenta.",
+    "facts": [
+     "La pelea del pasillo es un solo plano continuo, logrado tras 17 tomas en tres días.",
+     "El pulpo vivo es real. Hicieron falta cuatro.",
+     "Choi Min-sik entrenó seis semanas e hizo la mayoría de sus escenas de riesgo."
+    ],
+    "watch": [
+     "El combate del pasillo, filmado de lado como un videojuego antiguo.",
+     "Los motivos repetidos en paredes y telas."
+    ]
+   }
   },
   {
    "id": "tt1832382",
@@ -442,7 +571,19 @@
     "À qui tu donnes raison, et à quel moment tu changes d'avis."
    ],
    "source": "https://en.wikipedia.org/wiki/A_Separation",
-   "ratingsAt": null
+   "ratingsAt": null,
+   "es": {
+    "title": "Nader y Simin, una separación",
+    "synopsis": "En Teherán, una pareja se separa. Un incidente con la empleada doméstica lleva a dos familias ante la justicia.",
+    "facts": [
+     "En septiembre de 2010, el Ministerio de Cultura prohibió a Farhadi hacer la película por un discurso. La prohibición se levantó en octubre, tras sus disculpas.",
+     "La película se hizo sin apoyo del Estado, como las tres anteriores del director."
+    ],
+    "watch": [
+     "Los cristales y las puertas que hay entre los personajes.",
+     "A quién le das la razón y en qué momento cambias de opinión."
+    ]
+   }
   },
   {
    "id": "tt0100234",
@@ -483,7 +624,20 @@
     "Les gros plans au tribunal, qui donnent son titre au film."
    ],
    "source": "https://en.wikipedia.org/wiki/Close-Up_(1990_film)",
-   "ratingsAt": null
+   "ratingsAt": null,
+   "es": {
+    "title": "Primer plano",
+    "synopsis": "Un hombre se hace pasar por un cineasta famoso ante una familia de Teherán. Una historia real.",
+    "facts": [
+     "Casi todos hacen de sí mismos: la familia, el juez y hasta el taxista.",
+     "Kiarostami obtuvo permiso para filmar el juicio real.",
+     "Dejó en pausa otra película para rodar esta en cuanto conoció el caso."
+    ],
+    "watch": [
+     "Intenta adivinar qué es real y qué está recreado.",
+     "Los primeros planos en el tribunal, que dan título a la película."
+    ]
+   }
   },
   {
    "id": "tt6155172",
@@ -523,7 +677,20 @@
     "L'arrière-plan : il s'y passe souvent autant de choses qu'au premier plan."
    ],
    "source": "https://en.wikipedia.org/wiki/Roma_(2018_film)",
-   "ratingsAt": null
+   "ratingsAt": null,
+   "es": {
+    "title": "Roma",
+    "synopsis": "Ciudad de México, principios de los años setenta. La vida diaria de Cleo, empleada doméstica de una familia acomodada.",
+    "facts": [
+     "La película se rodó en color y después se pasó a blanco y negro.",
+     "Yalitza Aparicio nunca había actuado. Acababa de terminar sus estudios para ser maestra de preescolar.",
+     "Las escenas se filmaron en el orden de la historia."
+    ],
+    "watch": [
+     "Las panorámicas lentas, que dejan que la vida ocurra en todo el encuadre.",
+     "El fondo: a menudo pasan tantas cosas allí como en primer plano."
+    ]
+   }
   },
   {
    "id": "tt0457430",
@@ -565,7 +732,20 @@
     "Les créatures : surtout du maquillage et des mécanismes, avec peu d'images de synthèse."
    ],
    "source": "https://en.wikipedia.org/wiki/Pan%27s_Labyrinth",
-   "ratingsAt": null
+   "ratingsAt": null,
+   "es": {
+    "title": "El laberinto del fauno",
+    "synopsis": "España, 1944. Una niña descubre un laberinto y a un fauno que le encarga tres pruebas. Película violenta.",
+    "facts": [
+     "Guillermo del Toro hizo él mismo los ruidos del sapo gigante.",
+     "Doug Jones interpreta al fauno, pero la voz es de Pablo Adán, ajustada a sus labios.",
+     "Del Toro escribió él mismo los subtítulos en inglés, decepcionado con los de una película anterior."
+    ],
+    "watch": [
+     "El contraste de colores entre el mundo real y el mundo mágico.",
+     "Las criaturas: sobre todo maquillaje y mecanismos, con pocas imágenes por ordenador."
+    ]
+   }
   },
   {
    "id": "tt0317248",
@@ -606,7 +786,20 @@
     "La vitesse du montage, qui suit celle du récit."
    ],
    "source": "https://en.wikipedia.org/wiki/City_of_God_(2002_film)",
-   "ratingsAt": null
+   "ratingsAt": null,
+   "es": {
+    "title": "Ciudad de Dios",
+    "synopsis": "En una favela de Río, un joven sueña con la fotografía mientras crece la guerra entre bandas. Película violenta.",
+    "facts": [
+     "Solo hay un actor profesional, Matheus Nachtergaele. Los demás venían sobre todo de las favelas.",
+     "Un centenar de jóvenes hizo talleres durante meses para crear las escenas de calle.",
+     "Se rodó sobre todo en otra favela, porque la verdadera Ciudad de Dios estaba en pleno conflicto."
+    ],
+    "watch": [
+     "La película de 16 mm, que da grano a la imagen.",
+     "La velocidad del montaje, que sigue la del relato."
+    ]
+   }
   },
   {
    "id": "tt0140888",
@@ -642,7 +835,19 @@
     "Les visages des gens qui dictent leurs lettres."
    ],
    "source": "https://en.wikipedia.org/wiki/Central_Station_(film)",
-   "ratingsAt": null
+   "ratingsAt": null,
+   "es": {
+    "title": "Estación Central de Brasil",
+    "synopsis": "Una antigua maestra que escribe cartas para personas analfabetas ayuda a un niño a buscar a su padre.",
+    "facts": [
+     "Fernanda Montenegro es la primera brasileña nominada al Óscar a la mejor actriz.",
+     "Bom Jesus do Norte es un pueblo ficticio, filmado en Cruzeiro do Nordeste, en el estado de Pernambuco."
+    ],
+    "watch": [
+     "El paso de la estación abarrotada a los grandes espacios.",
+     "Las caras de las personas que dictan sus cartas."
+    ]
+   }
   },
   {
    "id": "tt0048473",
@@ -682,7 +887,20 @@
     "Le rôle du sitar : il remplace parfois les dialogues."
    ],
    "source": "https://en.wikipedia.org/wiki/Pather_Panchali",
-   "ratingsAt": null
+   "ratingsAt": null,
+   "es": {
+    "title": "La canción del camino",
+    "synopsis": "La infancia de Apu y de su hermana Durga en un pueblo pobre de Bengala.",
+    "facts": [
+     "El director de fotografía, Subrata Mitra, tenía 21 años y nunca había usado una cámara de cine.",
+     "Ravi Shankar compuso casi toda la música en una sola sesión de unas once horas.",
+     "Faltó dinero y el rodaje se detuvo durante casi un año."
+    ],
+    "watch": [
+     "La naturaleza y los pequeños detalles de lo cotidiano.",
+     "El papel del sitar: a veces sustituye a los diálogos."
+    ]
+   }
   },
   {
    "id": "tt2350496",
@@ -723,7 +941,20 @@
     "Deux personnes liées par le montage sans partager le même lieu."
    ],
    "source": "https://en.wikipedia.org/wiki/The_Lunchbox",
-   "ratingsAt": null
+   "ratingsAt": null,
+   "es": {
+    "title": "The Lunchbox",
+    "synopsis": "En Bombay, una fiambrera entregada por error inicia una correspondencia entre dos desconocidos.",
+    "facts": [
+     "El proyecto iba a ser un documental sobre los dabbawalas, los repartidores de comida de Bombay.",
+     "Repartidores de verdad llevaron fiambreras de verdad, seguidos por un equipo de cuatro personas.",
+     "Las escenas de tren se rodaron en un solo compartimento, a veces con pasajeros reales."
+    ],
+    "watch": [
+     "Las escenas de reparto, filmadas como un documental.",
+     "Dos personas unidas por el montaje sin compartir el mismo lugar."
+    ]
+   }
   },
   {
    "id": "tt10288566",
@@ -760,7 +991,19 @@
     "Les corps des acteurs, plus que les dialogues."
    ],
    "source": "https://en.wikipedia.org/wiki/Another_Round_(film)",
-   "ratingsAt": null
+   "ratingsAt": null,
+   "es": {
+    "title": "Otra ronda",
+    "synopsis": "Cuatro profesores prueban una teoría: vivir siempre con un poco de alcohol en la sangre.",
+    "facts": [
+     "Para interpretar la borrachera extrema, los actores estudiaron vídeos de gente ebria en YouTube.",
+     "Parte de la película se rodó en la clase de la hija del director, con sus compañeros."
+    ],
+    "watch": [
+     "¿La cámara es menos estable cuando los personajes beben?",
+     "Los cuerpos de los actores, más que los diálogos."
+    ]
+   }
   },
   {
    "id": "tt0154420",
@@ -800,7 +1043,20 @@
     "La lumière naturelle et l'image granuleuse le soir."
    ],
    "source": "https://en.wikipedia.org/wiki/The_Celebration",
-   "ratingsAt": null
+   "ratingsAt": null,
+   "es": {
+    "title": "Celebración",
+    "synopsis": "Una gran comida familiar por los 60 años del padre. Uno de los hijos toma la palabra. La película trata sobre abusos.",
+    "facts": [
+     "La película se rodó con una pequeña videocámara Sony, en simples cintas Mini-DV.",
+     "Es la primera película de Dogma 95, que prohíbe añadir sonido después del rodaje.",
+     "Vinterberg no figura como director porque Dogma lo prohíbe. También aparece como taxista."
+    ],
+    "watch": [
+     "La cámara al hombro, que te sitúa entre los invitados.",
+     "La luz natural y el grano de la imagen por la noche."
+    ]
+   }
   }
  ]
 }

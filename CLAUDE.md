@@ -9,15 +9,17 @@ App web de découverte de films du monde : carte, filtres, fiches avec fun facts
 
 ## Données
 - `scripts/update-films.mjs`, lancé chaque lundi par GitHub Actions (ou à la main), interroge TMDB et OMDb.
-- Les clés sont des secrets GitHub : `TMDB_TOKEN`, `OMDB_KEY`, et `ANTHROPIC_API_KEY` (facultatif). Ne jamais les mettre dans `src/` ni dans une variable `VITE_*`.
+- Les clés sont des secrets GitHub : `TMDB_TOKEN`, et `OMDB_KEY`. Ne jamais les mettre dans `src/` ni dans une variable `VITE_*`.
 - Ajouter un pays : une ligne dans `config/countries.json`, plus son point dans `dots` de `src/data/map.json`.
 - Le minimum de votes varie selon le pays, sinon les petits pays disparaissent.
 
 ## Règles
-- Aucun fun fact sans source. Le script rejette un fait si sa citation n'est pas dans l'article Wikipédia.
-- L'IA reçoit seulement le texte de Wikipédia, jamais les données de TMDB.
+- Aucun service payant : ne pas ajouter d'appel à une API d'IA (Claude ou autre). Olivier ne veut rien payer.
+- Aucun fun fact sans source. Les 20 premiers films ont des textes écrits d'après Wikipédia ; les suivants reçoivent des faits de Wikidata.
+- Les fiches existent en français et en espagnol (champ `es` de chaque film). L'interface reste en français.
+- Les films vus sont masqués par défaut dans Explorer.
 - Pas de spoilers. Pas de scraping de Letterboxd : un lien suffit.
-- Garder l'attribution TMDB, OMDb et Wikipédia en pied de page.
+- Garder l'attribution TMDB, OMDb, Wikipédia et Wikidata en pied de page.
 
 ## Travail
 - Travailler sur une branche et ouvrir une PR ; Olivier la fusionne.

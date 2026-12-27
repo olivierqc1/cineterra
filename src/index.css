@@ -56,3 +56,8 @@ details[open] summary b{color:var(--hot)}details p,details ul{max-width:680px}
 .stamps .got{border:3px solid var(--hot);color:var(--ink);transform:rotate(-2deg)}
 footer{border-top:1px solid var(--line);margin-top:32px}
 @media(min-width:800px){.hero .map{max-width:900px}}
+.cell{display:flex;flex-direction:column}.cell .card{flex:1}
+.mark{min-height:44px;margin-top:8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font-weight:600}.mark[aria-pressed=true]{color:var(--soft);background:none}
+.check{display:flex;align-items:center;gap:10px;min-height:44px}.check input{width:22px;height:22px;accent-color:var(--hot)}
+.undo{position:sticky;bottom:12px;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:6px 16px;border-radius:10px;background:var(--ink);color:#2b0613}.undo .link{min-height:44px;color:#7d1030;font-weight:700}
+.lang{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}.lang button{min-height:44px;padding:0 18px;border:0;background:none;color:var(--soft);font-weight:600}.lang button[aria-pressed=true]{background:var(--ink);color:#2b0613}

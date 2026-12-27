@@ -1,16 +1,14 @@
 // Met à jour public/data/films.json. Lancé par .github/workflows/films.yml.
-// TMDB_TOKEN et OMDB_KEY sont obligatoires. ANTHROPIC_API_KEY est facultatif (fun facts automatiques).
+// Deux clés gratuites : TMDB_TOKEN et OMDB_KEY. Aucun service payant.
 import { readFile, writeFile } from 'node:fs/promises'
-import { parseOmdb, isSelected, verifiedFacts, isStale } from './lib.mjs'
+import { parseOmdb, isSelected, wikidataFacts, wikidataIds, isStale } from './lib.mjs'
 
-const { TMDB_TOKEN, OMDB_KEY, ANTHROPIC_API_KEY } = process.env
+const { TMDB_TOKEN, OMDB_KEY } = process.env
 if (!TMDB_TOKEN || !OMDB_KEY) { console.error('Il manque TMDB_TOKEN ou OMDB_KEY.'); process.exit(1) }
 
 const FILE = process.env.FILMS_FILE ?? new URL('../public/data/films.json', import.meta.url)
 const PAGES = Number(process.env.PAGES ?? 3)          // 20 films par page et par pays
 const OMDB_MAX = Number(process.env.OMDB_MAX ?? 900)  // limite gratuite : 1000 par jour
-const FACTS_MAX = Number(process.env.FACTS_MAX ?? 40) // films enrichis par l'IA à chaque passage
-const MODEL = process.env.FACTS_MODEL ?? 'claude-haiku-5-5'
 const today = new Date().toISOString().slice(0, 10)
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
@@ -32,42 +30,22 @@ async function ratings(imdbId) {
 
 function fromTmdb(d, country) {
   const crew = (job) => d.credits?.crew?.filter((c) => c.job === job).map((c) => c.name).join(' et ') || null
+  const t = d.translations?.translations?.filter((x) => x.iso_639_1 === 'es' && x.data?.overview) ?? []
+  const es = (t.find((x) => x.iso_3166_1 === 'ES') ?? t[0])?.data
   const v = d.videos?.results?.filter((x) => x.site === 'YouTube' && x.type === 'Trailer') ?? []
   return {
     id: d.imdb_id, imdbId: d.imdb_id, tmdbId: d.id, title: d.title, originalTitle: d.original_title,
     year: Number(d.release_date?.slice(0, 4)) || null, country, genres: d.genres.map((g) => g.name),
     runtime: d.runtime || null, director: crew('Director'), cinematographer: crew('Director of Photography'),
     poster: d.poster_path, trailer: (v.find((x) => x.official) ?? v[0])?.key ?? null, synopsis: d.overview || '',
+    wikidataId: d.external_ids?.wikidata_id || null,
+    es: { title: es?.title || d.title, synopsis: es?.overview || '', facts: [], watch: [] },
   }
 }
-const details = (id) => tmdb(`/movie/${id}`, { append_to_response: 'credits,videos,external_ids', include_video_language: 'fr,en,null' })
+const details = (id) => tmdb(`/movie/${id}`, { append_to_response: 'credits,videos,external_ids,translations', include_video_language: 'fr,en,null' })
 
-async function wikipedia(film) {
-  const { wikidata_id } = await tmdb(`/movie/${film.tmdbId}/external_ids`)
-  if (!wikidata_id) return null
-  const headers = { 'User-Agent': 'CineTerra/0.1 (https://github.com/olivierqc1/cineterra)' }
-  const wd = await json(`https://www.wikidata.org/w/api.php?${new URLSearchParams({ action: 'wbgetentities', ids: wikidata_id, props: 'sitelinks', format: 'json' })}`, { headers })
-  const title = wd.entities?.[wikidata_id]?.sitelinks?.enwiki?.title
-  if (!title) return null
-  const w = await json(`https://en.wikipedia.org/w/api.php?${new URLSearchParams({ action: 'query', prop: 'extracts', explaintext: '1', titles: title, format: 'json', formatversion: '2' })}`, { headers })
-  const text = w.query?.pages?.[0]?.extract
-  return text?.length > 3000 ? { text: text.slice(0, 40000), url: `https://en.wikipedia.org/wiki/${encodeURIComponent(title.replace(/ /g, '_'))}` } : null
-}
-
-// L'IA reçoit uniquement l'article Wikipédia, jamais les données de TMDB.
-async function facts(article) {
-  const r = await json('https://api.anthropic.com/v1/messages', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-api-key': ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
-    body: JSON.stringify({
-      model: MODEL, max_tokens: 1500,
-      messages: [{ role: 'user', content: `<article>\n${article}\n</article>\n\nÀ partir de cet article seulement, trouve jusqu'à 3 faits surprenants sur la fabrication du film (tournage, image, lumière, son, casting, décor) et jusqu'à 2 choses à remarquer en le regardant. Aucun spoiler. Écris en français simple, une phrase par fait, sans recopier l'article. Pour chaque fait, "quote" est un extrait exact de l'article, en anglais, qui le prouve. S'il n'y a rien de solide, renvoie des listes vides.\nRéponds seulement avec ce JSON : {"facts":[{"type":"Tournage","text":"...","quote":"..."}],"watch":[{"type":"Image","text":"...","quote":"..."}]}` }],
-    }),
-  })
-  const raw = r.content.filter((c) => c.type === 'text').map((c) => c.text).join('')
-  const out = JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1))
-  return { facts: verifiedFacts(out.facts, article), watch: verifiedFacts(out.watch, article).slice(0, 2).map((f) => f.text) }
-}
+const wikidata = (ids, props, extra = {}) => json(`https://www.wikidata.org/w/api.php?${new URLSearchParams({ action: 'wbgetentities', ids: ids.join('|'), props, format: 'json', ...extra })}`, { headers: { 'User-Agent': 'CineTerra/0.2 (https://github.com/olivierqc1/cineterra)' } })
+const chunks = (list, n = 50) => Array.from({ length: Math.ceil(list.length / n) }, (_, i) => list.slice(i * n, i * n + n))
 
 const base = JSON.parse(await readFile(FILE, 'utf8'))
 const countries = JSON.parse(await readFile(new URL('../config/countries.json', import.meta.url), 'utf8'))
@@ -115,15 +93,21 @@ for (const f of films.values()) if (isStale(f.ratingsAt, 30) && omdbCalls < OMDB
   if (r) Object.assign(f, { imdb: r.imdb ?? f.imdb, imdbVotes: r.imdbVotes ?? f.imdbVotes, rt: r.rt ?? f.rt, ratingsAt: today })
 })
 
-// 4. Fun facts, seulement si la clé est présente.
-if (ANTHROPIC_API_KEY) {
-  const todo = [...films.values()].filter((f) => f.tmdbId && !f.facts.length && !f.factsAt).slice(0, FACTS_MAX)
-  for (const f of todo) await attempt(`Faits, ${f.title}`, async () => {
-    const page = await wikipedia(f)
-    if (page) { const out = await facts(page.text); if (out.facts.length) Object.assign(f, out, { source: page.url }) }
+// 4. Fun facts gratuits de Wikidata pour les films sans texte écrit à la main.
+const todo = [...films.values()].filter((f) => f.wikidataId && !f.facts.length && isStale(f.factsAt, 90))
+for (const group of chunks(todo)) await attempt('Wikidata', async () => {
+  const { entities } = await wikidata(group.map((f) => f.wikidataId), 'claims')
+  const labels = {}
+  for (const ids of chunks([...new Set(group.flatMap((f) => wikidataIds(entities[f.wikidataId]?.claims)))])) {
+    const r = await wikidata(ids, 'labels', { languages: 'fr|es', languagefallback: '1' })
+    for (const id of ids) labels[id] = { fr: r.entities[id]?.labels?.fr?.value, es: r.entities[id]?.labels?.es?.value }
+  }
+  for (const f of group) {
+    const out = wikidataFacts(entities[f.wikidataId]?.claims, labels)
     f.factsAt = today
-  })
-}
+    if (out.facts.length) { f.facts = out.facts; f.es.facts = out.es; f.source = `https://www.wikidata.org/wiki/${f.wikidataId}` }
+  }
+})
 
 const list = [...films.values()]
 const demo = !list.some((f) => f.imdb)
