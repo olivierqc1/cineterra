@@ -62,3 +62,6 @@ footer{border-top:1px solid var(--line);margin-top:32px}
 .undo{position:sticky;bottom:12px;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:6px 16px;border-radius:10px;background:var(--ink);color:#2b0613}.undo .link{min-height:44px;color:#7d1030;font-weight:700}
 .lang{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}.lang button{min-height:44px;padding:0 18px;border:0;background:none;color:var(--soft);font-weight:600}.lang button[aria-pressed=true]{background:var(--ink);color:#2b0613}
 .backup textarea{display:block;width:100%;margin:6px 0 10px;padding:10px;font:16px/1.4 Figtree,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px}.backup label{display:block;margin-top:18px}.ghost:disabled{opacity:.4}
+.card .prize{align-self:flex-start;margin-top:4px;color:var(--pink);line-height:1.3}.card .prize.won{background:var(--pink);color:#2b0613;font-weight:700;padding:3px 8px;border-radius:5px}
+.awards{list-style:none;margin:0;padding:0;display:grid;gap:12px}.awards li{border:1px solid var(--line);border-radius:10px;padding:16px}.awards .won{background:var(--pink);border-color:var(--pink);color:#2b0613}
+.awards b{display:block;font-size:18px;line-height:1.25}.awards span{font-weight:600}.awards p{margin:8px 0 0}

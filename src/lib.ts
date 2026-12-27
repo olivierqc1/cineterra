@@ -1,14 +1,20 @@
 import { useEffect, useState } from 'react'
 import countries from '../config/countries.json'
+import awards from '../config/awards.json'
 
 export type Film = {
   id: string; imdbId: string; title: string; originalTitle: string; year: number | null; country: string
   genres: string[]; runtime: number | null; director: string | null; cinematographer: string | null
   imdb: number | null; imdbVotes: number | null; rt: number | null; poster: string | null; trailer: string | null
   synopsis: string; facts: { type: string; text: string }[]; watch: string[]; source: string | null
+  awards?: { id: string; won: boolean; year: number | null }[]
   es?: { title: string; synopsis: string; facts: string[]; watch: string[] }
 }
 export type Data = { updatedAt: string; demo: boolean; films: Film[] }
+
+export const awardInfo = (id: string) => awards.find((a) => a.id === id)
+// Le prix à mettre en avant : d'abord une victoire, sinon une nomination.
+export const topAward = (f: Film) => f.awards?.find((a) => a.won) ?? f.awards?.[0]
 
 export const COUNTRIES = countries
 export const countryName = (code: string) => countries.find((c) => c.code === code)?.name ?? code
