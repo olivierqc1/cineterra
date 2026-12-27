@@ -14,15 +14,27 @@ export function isSelected(f, country) {
   return (f.imdb ?? 0) >= MIN_IMDB || (f.rt ?? 0) >= MIN_RT
 }
 
-const norm = (s) => String(s).replace(/[’‘]/g, "'").replace(/[“”«»]/g, '"').replace(/\s+/g, ' ').trim().toLowerCase()
+// Fun facts gratuits, tirés de Wikidata. `labels` associe un identifiant à ses noms { fr, es }.
+const PROPS = [
+  { id: 'P915', type: 'Tournage', fr: 'Lieux de tournage : ', es: 'Lugares de rodaje: ' },
+  { id: 'P144', type: 'Origine', fr: "Le film s'inspire de : ", es: 'La película se basa en: ' },
+  { id: 'P166', type: 'Récompense', fr: 'Prix reçus : ', es: 'Premios: ' },
+]
+const MAX_VALUES = 4
+const values = (claims, prop) => [...new Set((claims?.[prop] ?? [])
+  .filter((c) => c.rank !== 'deprecated').map((c) => c.mainsnak?.datavalue?.value?.id).filter(Boolean))].slice(0, MAX_VALUES)
 
-// Garde seulement les faits dont la citation se trouve vraiment dans l'article.
-export function verifiedFacts(facts, article) {
-  const text = norm(article)
-  return (Array.isArray(facts) ? facts : [])
-    .filter((f) => f?.text && f?.type && typeof f.quote === 'string' && norm(f.quote).length >= 25 && text.includes(norm(f.quote)))
-    .slice(0, 3)
-    .map(({ type, text }) => ({ type: String(type), text: String(text) }))
+export const wikidataIds = (claims) => PROPS.flatMap((p) => values(claims, p.id))
+
+export function wikidataFacts(claims, labels) {
+  const facts = [], es = []
+  for (const p of PROPS) {
+    const names = values(claims, p.id).map((id) => labels[id]).filter((l) => l?.fr && l?.es)
+    if (!names.length) continue
+    facts.push({ type: p.type, text: p.fr + names.map((l) => l.fr).join(', ') + '.' })
+    es.push(p.es + names.map((l) => l.es).join(', ') + '.')
+  }
+  return { facts, es }
 }
 
 export const isStale = (date, days, now = Date.now()) => !date || now - Date.parse(date) > days * 864e5
