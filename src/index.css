@@ -61,3 +61,4 @@ footer{border-top:1px solid var(--line);margin-top:32px}
 .check{display:flex;align-items:center;gap:10px;min-height:44px}.check input{width:22px;height:22px;accent-color:var(--hot)}
 .undo{position:sticky;bottom:12px;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:6px 16px;border-radius:10px;background:var(--ink);color:#2b0613}.undo .link{min-height:44px;color:#7d1030;font-weight:700}
 .lang{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}.lang button{min-height:44px;padding:0 18px;border:0;background:none;color:var(--soft);font-weight:600}.lang button[aria-pressed=true]{background:var(--ink);color:#2b0613}
+.backup textarea{display:block;width:100%;margin:6px 0 10px;padding:10px;font:16px/1.4 Figtree,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px}.backup label{display:block;margin-top:18px}.ghost:disabled{opacity:.4}

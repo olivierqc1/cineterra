@@ -16,7 +16,7 @@ export const countryName = (code: string) => countries.find((c) => c.code === co
 declare global { interface Window { __FILMS__?: Data } }
 export async function loadFilms(): Promise<Data> {
   if (window.__FILMS__) return window.__FILMS__
-  const r = await fetch('/data/films.json')
+  const r = await fetch(`${import.meta.env.BASE_URL}data/films.json`)
   if (!r.ok) throw new Error(String(r.status))
   return r.json()
 }
@@ -35,7 +35,17 @@ export function useSaved() {
     if (list === 'seen' && on) next.later = next.later.filter((x) => x !== id)
     return next
   })
-  return { saved, toggle }
+  // Ajoute une sauvegarde à ce qui est déjà là. Renvoie false si le texte n'est pas valide.
+  const restore = (text: string) => {
+    try {
+      const s = JSON.parse(text)
+      const ids = (x: unknown) => { if (!Array.isArray(x)) throw new Error(); return x.filter((i): i is string => /^tt\d+$/.test(i)) }
+      const seen = ids(s.seen), later = ids(s.later)
+      set((old) => { const all = [...new Set([...old.seen, ...seen])]; return { seen: all, later: [...new Set([...old.later, ...later])].filter((i) => !all.includes(i)) } })
+      return true
+    } catch { return false }
+  }
+  return { saved, toggle, restore }
 }
 
 const read = (key: string) => { try { return localStorage.getItem(key) } catch { return null } }
