@@ -5,7 +5,7 @@ App web de découverte de films du monde : carte, filtres, fiches avec fun facts
 ## Stack
 - React + Vite + TypeScript, sans routeur (navigation par hash : `#explorer`, `#apprendre`, `#passeport`, `#film-<id>`).
 - Pas de base de données : les films sont dans `public/data/films.json`. Le passeport est dans localStorage (`cineterra.v1`). Supabase pourra venir plus tard pour les comptes.
-- Hébergement prévu : Vercel, chaque push sur `main` redéploie.
+- Hébergement : GitHub Pages (`.github/workflows/pages.yml`), à https://olivierqc1.github.io/cineterra/. Pas Vercel : Olivier y est limité en déploiements. Garder `base: './'` et des chemins relatifs.
 
 ## Données
 - `scripts/update-films.mjs`, lancé chaque lundi par GitHub Actions (ou à la main), interroge TMDB et OMDb.

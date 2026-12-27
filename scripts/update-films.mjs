@@ -7,7 +7,7 @@ const { TMDB_TOKEN, OMDB_KEY } = process.env
 if (!TMDB_TOKEN || !OMDB_KEY) { console.error('Il manque TMDB_TOKEN ou OMDB_KEY.'); process.exit(1) }
 
 const FILE = process.env.FILMS_FILE ?? new URL('../public/data/films.json', import.meta.url)
-const PAGES = Number(process.env.PAGES ?? 3)          // 20 films par page et par pays
+const PAGES = Number(process.env.PAGES ?? 4)          // 20 films par page et par pays
 const OMDB_MAX = Number(process.env.OMDB_MAX ?? 900)  // limite gratuite : 1000 par jour
 const today = new Date().toISOString().slice(0, 10)
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))

@@ -70,7 +70,7 @@ function Explore({ data, seen, toggle, f, set }: { data: Data; seen: string[]; t
   )
 }
 
-function FilmPage({ film, films, saved, toggle }: { film: Film; films: Film[] } & ReturnType<typeof useSaved>) {
+function FilmPage({ film, films, saved, toggle }: { film: Film; films: Film[] } & Pick<ReturnType<typeof useSaved>, 'saved' | 'toggle'>) {
   const [lang, setLang] = useSetting('cineterra.langue', 'fr')
   const es = lang === 'es' ? film.es : undefined
   const t = es ?? { title: film.title, synopsis: film.synopsis, facts: film.facts.map((x) => x.text), watch: film.watch }
@@ -138,7 +138,27 @@ function LessonBlock({ l, films, seen, open }: { l: Lesson; films: Film[]; seen:
   )
 }
 
-function Passport({ films, saved }: { films: Film[]; saved: { seen: string[]; later: string[] } }) {
+function Backup({ saved, restore }: Pick<ReturnType<typeof useSaved>, 'saved' | 'restore'>) {
+  const [text, setText] = useState('')
+  const [msg, setMsg] = useState('')
+  const copy = async () => {
+    const code = JSON.stringify(saved)
+    try { await navigator.clipboard.writeText(code); setMsg('Copié. Colle ce texte dans une note ou un courriel à toi-même.') }
+    catch { setText(code); setMsg('Copie le texte ci-dessous et garde-le.') }
+  }
+  return (
+    <details className="backup">
+      <summary><b>Sauvegarder mon passeport</b><span>Pour changer d’appareil ou ne rien perdre</span></summary>
+      <button className="main" onClick={copy}>Copier ma sauvegarde</button>
+      <label htmlFor="backup">Restaurer une sauvegarde</label>
+      <textarea id="backup" rows={3} value={text} placeholder="Colle ici le texte copié" onChange={(e) => setText(e.target.value)} />
+      <button className="ghost" disabled={!text.trim()} onClick={() => setMsg(restore(text) ? 'Passeport restauré.' : 'Ce texte n’est pas une sauvegarde CineTerra.')}>Restaurer</button>
+      <p role="status">{msg}</p>
+    </details>
+  )
+}
+
+function Passport({ films, saved, restore }: { films: Film[] } & Pick<ReturnType<typeof useSaved>, 'saved' | 'restore'>) {
   const get = (ids: string[]) => ids.flatMap((id) => films.filter((f) => f.id === id))
   const seen = get(saved.seen), later = get(saved.later)
   const codes = [...new Set(seen.map((f) => f.country))]
@@ -153,7 +173,8 @@ function Passport({ films, saved }: { films: Film[]; saved: { seen: string[]; la
         <div className="stamps">{COUNTRIES.map((c) => { const n = seen.filter((f) => f.country === c.code).length; return <div key={c.code} className={n ? 'got' : ''}><b>{c.name}</b><span>{n ? `${n} film${n > 1 ? 's' : ''}` : 'à découvrir'}</span></div> })}</div>
         {later.length > 0 && <><h2>À voir plus tard</h2><div className="grid">{later.map((f) => <Card key={f.id} film={f} seen={false} />)}</div></>}
         {seen.length > 0 && <><h2>Films vus</h2><div className="grid">{seen.map((f) => <Card key={f.id} film={f} seen />)}</div></>}
-        <p className="small">Le passeport est enregistré sur cet appareil.</p>
+        <p className="small">Le passeport est enregistré dans ce navigateur, sur cet appareil.</p>
+        <Backup saved={saved} restore={restore} />
       </section>
     </>
   )
@@ -179,9 +200,9 @@ export default function App() {
       <main>
         {error && <p className="wrap">Les films ne se chargent pas. Recharge la page.</p>}
         {!data && !error && <p className="wrap">Chargement des films…</p>}
-        {data && (film ? <FilmPage key={film.id} film={film} films={data.films} {...store} />
+        {data && (film ? <FilmPage key={film.id} film={film} films={data.films} saved={store.saved} toggle={store.toggle} />
           : tab === 'apprendre' ? <section className="wrap learn"><h1>Apprends à regarder</h1><p>Six courants, ce qui les rend uniques et les films pour commencer.</p>{LESSONS.map((l, i) => <LessonBlock key={l.id + lessonId} l={l} films={data.films} seen={store.saved.seen} open={lessonId ? l.id === lessonId : i === 0} />)}</section>
-          : tab === 'passeport' ? <Passport films={data.films} saved={store.saved} />
+          : tab === 'passeport' ? <Passport films={data.films} saved={store.saved} restore={store.restore} />
           : <Explore data={data} seen={store.saved.seen} toggle={store.toggle} f={filters} set={setFilters} />)}
       </main>
       <footer className="small">Ce produit utilise l’API TMDB mais n’est ni approuvé ni certifié par TMDB. Notes via OMDb. Fun facts d’après Wikipédia (CC BY-SA) et Wikidata.</footer>
