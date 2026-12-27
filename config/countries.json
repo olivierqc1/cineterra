@@ -1,0 +1,12 @@
+[
+  {"code":"FR","iso":"250","name":"France","minTmdbVotes":300,"minImdbVotes":5000},
+  {"code":"IT","iso":"380","name":"Italie","minTmdbVotes":250,"minImdbVotes":4000},
+  {"code":"ES","iso":"724","name":"Espagne","minTmdbVotes":200,"minImdbVotes":3000},
+  {"code":"JP","iso":"392","name":"Japon","minTmdbVotes":300,"minImdbVotes":5000},
+  {"code":"KR","iso":"410","name":"Corée du Sud","minTmdbVotes":200,"minImdbVotes":4000},
+  {"code":"IR","iso":"364","name":"Iran","minTmdbVotes":40,"minImdbVotes":1000},
+  {"code":"MX","iso":"484","name":"Mexique","minTmdbVotes":80,"minImdbVotes":1500},
+  {"code":"BR","iso":"076","name":"Brésil","minTmdbVotes":80,"minImdbVotes":1500},
+  {"code":"IN","iso":"356","name":"Inde","minTmdbVotes":80,"minImdbVotes":3000},
+  {"code":"DK","iso":"208","name":"Danemark","minTmdbVotes":80,"minImdbVotes":1500}
+]
