@@ -1,0 +1,806 @@
+{
+ "updatedAt": "2026-12-26",
+ "demo": true,
+ "films": [
+  {
+   "id": "tt8613070",
+   "imdbId": "tt8613070",
+   "title": "Portrait de la jeune fille en feu",
+   "originalTitle": "Portrait de la jeune fille en feu",
+   "year": 2019,
+   "country": "FR",
+   "genres": [
+    "Drame",
+    "Romance"
+   ],
+   "runtime": 120,
+   "director": "Céline Sciamma",
+   "cinematographer": "Claire Mathon",
+   "imdb": null,
+   "imdbVotes": null,
+   "rt": 97,
+   "poster": null,
+   "trailer": null,
+   "synopsis": "Bretagne, XVIIIe siècle. Une peintre doit faire en secret le portrait d'une jeune femme qui refuse de poser.",
+   "facts": [
+    {
+     "type": "Tournage",
+     "text": "Le film a été tourné en 38 jours, entre Saint-Pierre-Quiberon et un château de Seine-et-Marne."
+    },
+    {
+     "type": "Coulisses",
+     "text": "Les mains qui peignent à l'écran sont celles de l'artiste Hélène Delmaire, qui travaillait 16 heures par jour pendant le tournage."
+    },
+    {
+     "type": "Musique",
+     "text": "Il n'y a pas de bande originale classique : une seule pièce originale, chantée a cappella et rythmée par des claquements de mains."
+    }
+   ],
+   "watch": [
+    "La lumière des bougies : Sciamma cite Barry Lyndon comme influence.",
+    "Le silence. Sans musique pour te guider, écoute les pas, le vent et le fusain sur le papier."
+   ],
+   "source": "https://en.wikipedia.org/wiki/Portrait_of_a_Lady_on_Fire",
+   "ratingsAt": null
+  },
+  {
+   "id": "tt0053198",
+   "imdbId": "tt0053198",
+   "title": "Les Quatre Cents Coups",
+   "originalTitle": "Les Quatre Cents Coups",
+   "year": 1959,
+   "country": "FR",
+   "genres": [
+    "Drame"
+   ],
+   "runtime": 99,
+   "director": "François Truffaut",
+   "cinematographer": "Henri Decaë",
+   "imdb": null,
+   "imdbVotes": null,
+   "rt": 99,
+   "poster": null,
+   "trailer": null,
+   "synopsis": "À Paris, Antoine, un garçon mal aimé, enchaîne les bêtises et les fugues.",
+   "facts": [
+    {
+     "type": "Tournage",
+     "text": "La majeure partie a été filmée dans les rues de Paris, et les scènes au bord de la mer en Normandie."
+    },
+    {
+     "type": "Casting",
+     "text": "Jacques Demy joue un policier, et on entend les voix de Godard et de Belmondo sans les voir."
+    },
+    {
+     "type": "Hommage",
+     "text": "Une scène d'école est reprise presque telle quelle de Zéro de conduite, de Jean Vigo."
+    }
+   ],
+   "watch": [
+    "Le format très large (DyaliScope) : regarde comment la ville écrase ou libère Antoine.",
+    "La différence entre les intérieurs étroits et les scènes de rue."
+   ],
+   "source": "https://en.wikipedia.org/wiki/The_400_Blows",
+   "ratingsAt": null
+  },
+  {
+   "id": "tt0040522",
+   "imdbId": "tt0040522",
+   "title": "Le Voleur de bicyclette",
+   "originalTitle": "Ladri di biciclette",
+   "year": 1948,
+   "country": "IT",
+   "genres": [
+    "Drame"
+   ],
+   "runtime": 89,
+   "director": "Vittorio De Sica",
+   "cinematographer": "Carlo Montuori",
+   "imdb": null,
+   "imdbVotes": null,
+   "rt": 99,
+   "poster": null,
+   "trailer": null,
+   "synopsis": "Dans la Rome d'après-guerre, un père a besoin de son vélo pour travailler. On le lui vole.",
+   "facts": [
+    {
+     "type": "Casting",
+     "text": "Lamberto Maggiorani, le rôle principal, était ouvrier d'usine et n'était pas acteur."
+    },
+    {
+     "type": "Casting",
+     "text": "De Sica a repéré le petit Enzo Staiola parmi les curieux qui regardaient le tournage dans la rue."
+    },
+    {
+     "type": "Production",
+     "text": "Aucun studio ne voulait du film : De Sica a trouvé l'argent auprès d'amis."
+    }
+   ],
+   "watch": [
+    "Tout est filmé en décors réels, sans studio : Rome est presque un personnage.",
+    "Les visages et les démarches : ce ne sont pas des acteurs de métier."
+   ],
+   "source": "https://en.wikipedia.org/wiki/Bicycle_Thieves",
+   "ratingsAt": null
+  },
+  {
+   "id": "tt0095765",
+   "imdbId": "tt0095765",
+   "title": "Cinema Paradiso",
+   "originalTitle": "Nuovo Cinema Paradiso",
+   "year": 1988,
+   "country": "IT",
+   "genres": [
+    "Drame",
+    "Romance"
+   ],
+   "runtime": 124,
+   "director": "Giuseppe Tornatore",
+   "cinematographer": "Blasco Giurato",
+   "imdb": null,
+   "imdbVotes": null,
+   "rt": 90,
+   "poster": null,
+   "trailer": null,
+   "synopsis": "Un cinéaste se souvient de son enfance en Sicile et de son amitié avec le projectionniste du village.",
+   "facts": [
+    {
+     "type": "Tournage",
+     "text": "Tornatore a surtout tourné à Bagheria, sa ville natale. La place du village se trouve à Palazzo Adriano."
+    },
+    {
+     "type": "Musique",
+     "text": "Ennio Morricone a composé la musique avec son fils Andrea. Il a ensuite travaillé avec Tornatore jusqu'à sa mort en 2020."
+    },
+    {
+     "type": "Montage",
+     "text": "La version internationale de 124 minutes est née après un échec en salles en Italie, où le film durait 155 minutes."
+    }
+   ],
+   "watch": [
+    "Le retour du thème musical : note à quels souvenirs il est associé.",
+    "La place du village, qui change avec les années."
+   ],
+   "source": "https://en.wikipedia.org/wiki/Cinema_Paradiso",
+   "ratingsAt": null
+  },
+  {
+   "id": "tt0070040",
+   "imdbId": "tt0070040",
+   "title": "L'Esprit de la ruche",
+   "originalTitle": "El espíritu de la colmena",
+   "year": 1973,
+   "country": "ES",
+   "genres": [
+    "Drame",
+    "Fantastique"
+   ],
+   "runtime": 99,
+   "director": "Víctor Erice",
+   "cinematographer": "Luis Cuadrado",
+   "imdb": null,
+   "imdbVotes": null,
+   "rt": 96,
+   "poster": null,
+   "trailer": null,
+   "synopsis": "Castille, 1940. Après avoir vu Frankenstein, une petite fille part à la recherche du monstre.",
+   "facts": [
+    {
+     "type": "Image",
+     "text": "Le chef opérateur Luis Cuadrado perdait la vue pendant le tournage."
+    },
+    {
+     "type": "Casting",
+     "text": "Les personnages portent le prénom de leurs acteurs : Ana Torrent, sept ans, s'embrouillait avec deux noms."
+    },
+    {
+     "type": "Tournage",
+     "text": "Le film a été tourné à Hoyuelos, un village de la province de Ségovie."
+    }
+   ],
+   "watch": [
+    "La lumière à l'intérieur de la maison, et le lien avec la ruche.",
+    "Le regard d'Ana : l'histoire se raconte à sa hauteur."
+   ],
+   "source": "https://en.wikipedia.org/wiki/The_Spirit_of_the_Beehive",
+   "ratingsAt": null
+  },
+  {
+   "id": "tt0095675",
+   "imdbId": "tt0095675",
+   "title": "Femmes au bord de la crise de nerfs",
+   "originalTitle": "Mujeres al borde de un ataque de nervios",
+   "year": 1988,
+   "country": "ES",
+   "genres": [
+    "Comédie",
+    "Drame"
+   ],
+   "runtime": 89,
+   "director": "Pedro Almodóvar",
+   "cinematographer": "José Luis Alcaine",
+   "imdb": null,
+   "imdbVotes": null,
+   "rt": 92,
+   "poster": null,
+   "trailer": null,
+   "synopsis": "Quittée par son amant, une actrice voit défiler chez elle une galerie de personnages au bord de l'explosion.",
+   "facts": [
+    {
+     "type": "Production",
+     "text": "Le film a coûté environ 700 000 dollars."
+    },
+    {
+     "type": "Casting",
+     "text": "Antonio Banderas et Rossy de Palma y tiennent des seconds rôles."
+    }
+   ],
+   "watch": [
+    "Les couleurs vives des décors et des costumes : suis une couleur d'une scène à l'autre.",
+    "Le rythme de comédie de théâtre, avec ses portes, ses téléphones et ses entrées."
+   ],
+   "source": "https://en.wikipedia.org/wiki/Women_on_the_Verge_of_a_Nervous_Breakdown",
+   "ratingsAt": null
+  },
+  {
+   "id": "tt0046438",
+   "imdbId": "tt0046438",
+   "title": "Voyage à Tokyo",
+   "originalTitle": "東京物語",
+   "year": 1953,
+   "country": "JP",
+   "genres": [
+    "Drame"
+   ],
+   "runtime": 136,
+   "director": "Yasujirō Ozu",
+   "cinematographer": "Yūharu Atsuta",
+   "imdb": null,
+   "imdbVotes": null,
+   "rt": 100,
+   "poster": null,
+   "trailer": null,
+   "synopsis": "Un couple âgé rend visite à ses enfants à Tokyo. Ceux-ci n'ont guère de temps pour eux.",
+   "facts": [
+    {
+     "type": "Image",
+     "text": "La caméra ne bouge presque jamais. Le critique Roger Ebert n'a compté qu'un seul mouvement."
+    },
+    {
+     "type": "Scénario",
+     "text": "Le scénario a été écrit en 103 jours dans une auberge traditionnelle de Chigasaki."
+    },
+    {
+     "type": "Technique",
+     "text": "Ozu ignore souvent la règle des 180 degrés, une base du montage classique."
+    }
+   ],
+   "watch": [
+    "La caméra posée très bas dans les pièces.",
+    "Les raccords de regard : quand deux personnes se parlent, leurs yeux ne vont pas toujours où tu l'attends."
+   ],
+   "source": "https://en.wikipedia.org/wiki/Tokyo_Story",
+   "ratingsAt": null
+  },
+  {
+   "id": "tt0042876",
+   "imdbId": "tt0042876",
+   "title": "Rashōmon",
+   "originalTitle": "羅生門",
+   "year": 1950,
+   "country": "JP",
+   "genres": [
+    "Crime",
+    "Drame",
+    "Mystère"
+   ],
+   "runtime": 88,
+   "director": "Akira Kurosawa",
+   "cinematographer": "Kazuo Miyagawa",
+   "imdb": null,
+   "imdbVotes": null,
+   "rt": 98,
+   "poster": null,
+   "trailer": null,
+   "synopsis": "Un crime dans une forêt, plusieurs témoins, et autant de versions des faits.",
+   "facts": [
+    {
+     "type": "Image",
+     "text": "Kurosawa et Miyagawa ont pointé la caméra vers le soleil, ce qui était considéré comme tabou."
+    },
+    {
+     "type": "Technique",
+     "text": "L'eau ne se voyait pas assez à l'image : la pluie a été teintée avec de l'encre noire."
+    },
+    {
+     "type": "Lumière",
+     "text": "Dans la forêt, huit miroirs renvoyaient la lumière du soleil sur les acteurs."
+    }
+   ],
+   "watch": [
+    "Les ombres de feuilles sur les visages, obtenues avec un filet couvert de feuillage.",
+    "La façon dont chaque version de l'histoire change le jeu des acteurs."
+   ],
+   "source": "https://en.wikipedia.org/wiki/Rashomon",
+   "ratingsAt": null
+  },
+  {
+   "id": "tt6751668",
+   "imdbId": "tt6751668",
+   "title": "Parasite",
+   "originalTitle": "기생충",
+   "year": 2019,
+   "country": "KR",
+   "genres": [
+    "Comédie",
+    "Drame",
+    "Thriller"
+   ],
+   "runtime": 132,
+   "director": "Bong Joon Ho",
+   "cinematographer": "Hong Kyung-pyo",
+   "imdb": null,
+   "imdbVotes": null,
+   "rt": 99,
+   "poster": null,
+   "trailer": null,
+   "synopsis": "Une famille pauvre de Séoul s'introduit, un membre à la fois, au service d'une famille riche.",
+   "facts": [
+    {
+     "type": "Décor",
+     "text": "La maison des Park n'existe pas : c'est un décor, avec le rez-de-chaussée et le jardin construits sur un terrain vide."
+    },
+    {
+     "type": "Montage",
+     "text": "Le film a été monté sur Final Cut Pro 7, un logiciel qui n'était plus mis à jour depuis 2011."
+    },
+    {
+     "type": "Technique",
+     "text": "Certains plans assemblent deux prises différentes de la même scène."
+    }
+   ],
+   "watch": [
+    "Les escaliers et les niveaux : qui monte, qui descend ?",
+    "Les lignes verticales du décor qui séparent les personnages."
+   ],
+   "source": "https://en.wikipedia.org/wiki/Parasite_(2019_film)",
+   "ratingsAt": null
+  },
+  {
+   "id": "tt0364569",
+   "imdbId": "tt0364569",
+   "title": "Oldboy",
+   "originalTitle": "올드보이",
+   "year": 2003,
+   "country": "KR",
+   "genres": [
+    "Drame",
+    "Mystère",
+    "Thriller"
+   ],
+   "runtime": 120,
+   "director": "Park Chan-wook",
+   "cinematographer": "Chung Chung-hoon",
+   "imdb": null,
+   "imdbVotes": null,
+   "rt": 82,
+   "poster": null,
+   "trailer": null,
+   "synopsis": "Enfermé quinze ans sans savoir pourquoi, un homme est relâché et cherche le responsable. Film violent.",
+   "facts": [
+    {
+     "type": "Technique",
+     "text": "La bagarre du couloir est un seul plan continu, réussi après 17 prises en trois jours."
+    },
+    {
+     "type": "Coulisses",
+     "text": "Le poulpe vivant est réel. Il en a fallu quatre."
+    },
+    {
+     "type": "Casting",
+     "text": "Choi Min-sik s'est entraîné six semaines et a fait la plupart de ses cascades."
+    }
+   ],
+   "watch": [
+    "Le combat du couloir, filmé de côté comme un vieux jeu vidéo.",
+    "Les motifs répétés des murs et des tissus."
+   ],
+   "source": "https://en.wikipedia.org/wiki/Oldboy_(2003_film)",
+   "ratingsAt": null
+  },
+  {
+   "id": "tt1832382",
+   "imdbId": "tt1832382",
+   "title": "Une séparation",
+   "originalTitle": "جدایی نادر از سیمین",
+   "year": 2011,
+   "country": "IR",
+   "genres": [
+    "Drame"
+   ],
+   "runtime": 123,
+   "director": "Asghar Farhadi",
+   "cinematographer": "Mahmoud Kalari",
+   "imdb": null,
+   "imdbVotes": null,
+   "rt": 99,
+   "poster": null,
+   "trailer": null,
+   "synopsis": "À Téhéran, un couple se sépare. Un incident avec l'aide à domicile entraîne deux familles devant la justice.",
+   "facts": [
+    {
+     "type": "Censure",
+     "text": "En septembre 2010, le ministère de la Culture a interdit à Farhadi de faire le film à cause d'un discours. L'interdiction a été levée en octobre, après ses excuses."
+    },
+    {
+     "type": "Production",
+     "text": "Le film a été fait sans soutien de l'État, comme les trois précédents du réalisateur."
+    }
+   ],
+   "watch": [
+    "Les vitres et les portes placées entre les personnages.",
+    "À qui tu donnes raison, et à quel moment tu changes d'avis."
+   ],
+   "source": "https://en.wikipedia.org/wiki/A_Separation",
+   "ratingsAt": null
+  },
+  {
+   "id": "tt0100234",
+   "imdbId": "tt0100234",
+   "title": "Close-Up",
+   "originalTitle": "کلوزآپ، نمای نزدیک",
+   "year": 1990,
+   "country": "IR",
+   "genres": [
+    "Documentaire",
+    "Drame"
+   ],
+   "runtime": 98,
+   "director": "Abbas Kiarostami",
+   "cinematographer": "Ali Reza Zarrindast",
+   "imdb": null,
+   "imdbVotes": null,
+   "rt": 89,
+   "poster": null,
+   "trailer": null,
+   "synopsis": "Un homme se fait passer pour un cinéaste célèbre auprès d'une famille de Téhéran. Une histoire vraie.",
+   "facts": [
+    {
+     "type": "Casting",
+     "text": "Presque tout le monde joue son propre rôle : la famille, le juge et même le chauffeur de taxi."
+    },
+    {
+     "type": "Tournage",
+     "text": "Kiarostami a obtenu l'autorisation de filmer le vrai procès."
+    },
+    {
+     "type": "Origine",
+     "text": "Il a mis en pause un autre film pour tourner celui-ci dès qu'il a appris l'affaire."
+    }
+   ],
+   "watch": [
+    "Essaie de deviner ce qui est réel et ce qui est rejoué.",
+    "Les gros plans au tribunal, qui donnent son titre au film."
+   ],
+   "source": "https://en.wikipedia.org/wiki/Close-Up_(1990_film)",
+   "ratingsAt": null
+  },
+  {
+   "id": "tt6155172",
+   "imdbId": "tt6155172",
+   "title": "Roma",
+   "originalTitle": "Roma",
+   "year": 2018,
+   "country": "MX",
+   "genres": [
+    "Drame"
+   ],
+   "runtime": 135,
+   "director": "Alfonso Cuarón",
+   "cinematographer": "Alfonso Cuarón",
+   "imdb": null,
+   "imdbVotes": null,
+   "rt": 96,
+   "poster": null,
+   "trailer": null,
+   "synopsis": "Mexico, début des années 1970. Le quotidien de Cleo, employée de maison dans une famille aisée.",
+   "facts": [
+    {
+     "type": "Image",
+     "text": "Le film a été tourné en couleur, puis converti en noir et blanc."
+    },
+    {
+     "type": "Casting",
+     "text": "Yalitza Aparicio n'avait jamais joué. Elle venait de finir ses études pour enseigner en maternelle."
+    },
+    {
+     "type": "Tournage",
+     "text": "Les scènes ont été filmées dans l'ordre de l'histoire."
+    }
+   ],
+   "watch": [
+    "Les lents panoramiques, qui laissent la vie se dérouler dans tout le cadre.",
+    "L'arrière-plan : il s'y passe souvent autant de choses qu'au premier plan."
+   ],
+   "source": "https://en.wikipedia.org/wiki/Roma_(2018_film)",
+   "ratingsAt": null
+  },
+  {
+   "id": "tt0457430",
+   "imdbId": "tt0457430",
+   "title": "Le Labyrinthe de Pan",
+   "originalTitle": "El laberinto del fauno",
+   "year": 2006,
+   "country": "MX",
+   "genres": [
+    "Drame",
+    "Fantastique",
+    "Guerre"
+   ],
+   "runtime": 120,
+   "director": "Guillermo del Toro",
+   "cinematographer": "Guillermo Navarro",
+   "imdb": null,
+   "imdbVotes": null,
+   "rt": 95,
+   "poster": null,
+   "trailer": null,
+   "synopsis": "Espagne, 1944. Une fillette découvre un labyrinthe et un faune qui lui confie trois épreuves. Film violent.",
+   "facts": [
+    {
+     "type": "Son",
+     "text": "Guillermo del Toro a fait lui-même les bruits du crapaud géant."
+    },
+    {
+     "type": "Casting",
+     "text": "Doug Jones joue le Faune, mais sa voix est celle de Pablo Adán, calée sur ses lèvres."
+    },
+    {
+     "type": "Coulisses",
+     "text": "Del Toro a écrit les sous-titres anglais lui-même, déçu par ceux d'un film précédent."
+    }
+   ],
+   "watch": [
+    "Le contraste de couleurs entre le monde réel et le monde magique.",
+    "Les créatures : surtout du maquillage et des mécanismes, avec peu d'images de synthèse."
+   ],
+   "source": "https://en.wikipedia.org/wiki/Pan%27s_Labyrinth",
+   "ratingsAt": null
+  },
+  {
+   "id": "tt0317248",
+   "imdbId": "tt0317248",
+   "title": "La Cité de Dieu",
+   "originalTitle": "Cidade de Deus",
+   "year": 2002,
+   "country": "BR",
+   "genres": [
+    "Crime",
+    "Drame"
+   ],
+   "runtime": 130,
+   "director": "Fernando Meirelles et Kátia Lund",
+   "cinematographer": "César Charlone",
+   "imdb": null,
+   "imdbVotes": null,
+   "rt": 91,
+   "poster": null,
+   "trailer": null,
+   "synopsis": "Dans une favela de Rio, un jeune rêve de photographie pendant que la guerre des gangs grandit. Film violent.",
+   "facts": [
+    {
+     "type": "Casting",
+     "text": "Un seul acteur professionnel, Matheus Nachtergaele. Les autres venaient surtout des favelas."
+    },
+    {
+     "type": "Préparation",
+     "text": "Une centaine de jeunes ont suivi des ateliers pendant des mois pour créer les scènes de rue."
+    },
+    {
+     "type": "Tournage",
+     "text": "Le tournage a surtout eu lieu dans une autre favela, car la vraie Cité de Dieu était en plein conflit."
+    }
+   ],
+   "watch": [
+    "La pellicule 16 mm, qui donne du grain à l'image.",
+    "La vitesse du montage, qui suit celle du récit."
+   ],
+   "source": "https://en.wikipedia.org/wiki/City_of_God_(2002_film)",
+   "ratingsAt": null
+  },
+  {
+   "id": "tt0140888",
+   "imdbId": "tt0140888",
+   "title": "Central do Brasil",
+   "originalTitle": "Central do Brasil",
+   "year": 1998,
+   "country": "BR",
+   "genres": [
+    "Drame"
+   ],
+   "runtime": 113,
+   "director": "Walter Salles",
+   "cinematographer": "Walter Carvalho",
+   "imdb": null,
+   "imdbVotes": null,
+   "rt": 94,
+   "poster": null,
+   "trailer": null,
+   "synopsis": "Une ancienne institutrice qui écrit des lettres pour les analphabètes aide un garçon à chercher son père.",
+   "facts": [
+    {
+     "type": "Récompense",
+     "text": "Fernanda Montenegro est la première Brésilienne nommée à l'Oscar de la meilleure actrice."
+    },
+    {
+     "type": "Tournage",
+     "text": "Bom Jesus do Norte est une ville fictive, filmée à Cruzeiro do Nordeste, dans l'État du Pernambouc."
+    }
+   ],
+   "watch": [
+    "Le passage de la gare bondée aux grands espaces.",
+    "Les visages des gens qui dictent leurs lettres."
+   ],
+   "source": "https://en.wikipedia.org/wiki/Central_Station_(film)",
+   "ratingsAt": null
+  },
+  {
+   "id": "tt0048473",
+   "imdbId": "tt0048473",
+   "title": "La Complainte du sentier",
+   "originalTitle": "পথের পাঁচালী",
+   "year": 1955,
+   "country": "IN",
+   "genres": [
+    "Drame"
+   ],
+   "runtime": 125,
+   "director": "Satyajit Ray",
+   "cinematographer": "Subrata Mitra",
+   "imdb": null,
+   "imdbVotes": null,
+   "rt": 97,
+   "poster": null,
+   "trailer": null,
+   "synopsis": "L'enfance d'Apu et de sa sœur Durga dans un village pauvre du Bengale.",
+   "facts": [
+    {
+     "type": "Image",
+     "text": "Le chef opérateur Subrata Mitra avait 21 ans et n'avait jamais utilisé une caméra de cinéma."
+    },
+    {
+     "type": "Musique",
+     "text": "Ravi Shankar a composé l'essentiel de la musique en une seule séance d'environ onze heures."
+    },
+    {
+     "type": "Production",
+     "text": "L'argent a manqué, et le tournage s'est arrêté pendant presque un an."
+    }
+   ],
+   "watch": [
+    "La nature et les petits détails du quotidien.",
+    "Le rôle du sitar : il remplace parfois les dialogues."
+   ],
+   "source": "https://en.wikipedia.org/wiki/Pather_Panchali",
+   "ratingsAt": null
+  },
+  {
+   "id": "tt2350496",
+   "imdbId": "tt2350496",
+   "title": "The Lunchbox",
+   "originalTitle": "डब्बा",
+   "year": 2013,
+   "country": "IN",
+   "genres": [
+    "Drame",
+    "Romance"
+   ],
+   "runtime": 105,
+   "director": "Ritesh Batra",
+   "cinematographer": "Michael Simmonds",
+   "imdb": null,
+   "imdbVotes": null,
+   "rt": 97,
+   "poster": null,
+   "trailer": null,
+   "synopsis": "À Mumbai, une boîte-repas livrée par erreur lance une correspondance entre deux inconnus.",
+   "facts": [
+    {
+     "type": "Origine",
+     "text": "Le projet devait être un documentaire sur les dabbawalas, les livreurs de repas de Mumbai."
+    },
+    {
+     "type": "Tournage",
+     "text": "De vrais livreurs ont transporté de vraies boîtes, suivis par une équipe de quatre personnes."
+    },
+    {
+     "type": "Décor",
+     "text": "Les scènes de train ont été tournées dans un seul compartiment, parfois avec de vrais passagers."
+    }
+   ],
+   "watch": [
+    "Les scènes de livraison, filmées comme un documentaire.",
+    "Deux personnes liées par le montage sans partager le même lieu."
+   ],
+   "source": "https://en.wikipedia.org/wiki/The_Lunchbox",
+   "ratingsAt": null
+  },
+  {
+   "id": "tt10288566",
+   "imdbId": "tt10288566",
+   "title": "Drunk",
+   "originalTitle": "Druk",
+   "year": 2020,
+   "country": "DK",
+   "genres": [
+    "Comédie",
+    "Drame"
+   ],
+   "runtime": 117,
+   "director": "Thomas Vinterberg",
+   "cinematographer": "Sturla Brandth Grøvlen",
+   "imdb": null,
+   "imdbVotes": null,
+   "rt": 92,
+   "poster": null,
+   "trailer": null,
+   "synopsis": "Quatre professeurs testent une théorie : vivre avec un léger taux d'alcool en permanence.",
+   "facts": [
+    {
+     "type": "Préparation",
+     "text": "Pour jouer l'ivresse extrême, les acteurs ont étudié des vidéos de gens ivres sur YouTube."
+    },
+    {
+     "type": "Tournage",
+     "text": "Une partie du film a été tournée dans la classe de la fille du réalisateur, avec ses camarades."
+    }
+   ],
+   "watch": [
+    "La caméra devient-elle moins stable quand les personnages boivent ?",
+    "Les corps des acteurs, plus que les dialogues."
+   ],
+   "source": "https://en.wikipedia.org/wiki/Another_Round_(film)",
+   "ratingsAt": null
+  },
+  {
+   "id": "tt0154420",
+   "imdbId": "tt0154420",
+   "title": "Festen",
+   "originalTitle": "Festen",
+   "year": 1998,
+   "country": "DK",
+   "genres": [
+    "Drame"
+   ],
+   "runtime": 105,
+   "director": "Thomas Vinterberg",
+   "cinematographer": "Anthony Dod Mantle",
+   "imdb": null,
+   "imdbVotes": null,
+   "rt": 91,
+   "poster": null,
+   "trailer": null,
+   "synopsis": "Un grand repas de famille pour les 60 ans du père. Un des fils prend la parole. Le film aborde des abus.",
+   "facts": [
+    {
+     "type": "Technique",
+     "text": "Le film a été tourné avec un petit caméscope Sony, sur de simples cassettes Mini-DV."
+    },
+    {
+     "type": "Règles",
+     "text": "C'est le premier film du Dogme 95, qui interdit d'ajouter du son après le tournage."
+    },
+    {
+     "type": "Coulisses",
+     "text": "Vinterberg n'est pas crédité comme réalisateur, car le Dogme l'interdit. Il fait aussi une apparition en chauffeur de taxi."
+    }
+   ],
+   "watch": [
+    "La caméra à l'épaule, qui te place parmi les invités.",
+    "La lumière naturelle et l'image granuleuse le soir."
+   ],
+   "source": "https://en.wikipedia.org/wiki/The_Celebration",
+   "ratingsAt": null
+  }
+ ]
+}

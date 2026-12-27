@@ -1,0 +1,177 @@
+import { useEffect, useMemo, useState } from 'react'
+import { COUNTRIES, countryName, loadFilms, useHash, useSaved, type Data, type Film } from './lib'
+import { LESSONS, type Lesson } from './data/lessons'
+import Poster from './Poster'
+import WorldMap from './WorldMap'
+
+const PAGE = 24
+const note = (f: Film) => (f.imdb ? `IMDb ${f.imdb.toFixed(1).replace('.', ',')}` : f.rt != null ? `RT ${f.rt} %` : '')
+
+function Card({ film, seen }: { film: Film; seen: boolean }) {
+  return (
+    <a className="card" href={`#film-${film.id}`}>
+      <Poster film={film} />
+      <b>{film.title}</b>
+      <span>{countryName(film.country)}, {film.year}</span>
+      <span className="note">{note(film)}{seen && ' · Vu'}</span>
+    </a>
+  )
+}
+
+type Filters = { country: string; genre: string; decade: string; sort: string }
+
+function Explore({ data, seen, f, set }: { data: Data; seen: string[]; f: Filters; set: (f: Filters) => void }) {
+  const [limit, setLimit] = useState(PAGE)
+  const genres = useMemo(() => [...new Set(data.films.flatMap((x) => x.genres))].sort((a, b) => a.localeCompare(b, 'fr')), [data])
+  const decades = useMemo(() => [...new Set(data.films.flatMap((x) => (x.year ? [Math.floor(x.year / 10) * 10] : [])))].sort((a, b) => b - a), [data])
+  const score = (x: Film) => Math.max((x.imdb ?? 0) * 10, x.imdb ? 0 : x.rt ?? 0)
+  const list = data.films
+    .filter((x) => (!f.country || x.country === f.country) && (!f.genre || x.genres.includes(f.genre)) && (!f.decade || (x.year && Math.floor(x.year / 10) * 10 === +f.decade)))
+    .sort((a, b) => (f.sort === 'rt' ? (b.rt ?? 0) - (a.rt ?? 0) : f.sort === 'new' ? (b.year ?? 0) - (a.year ?? 0) : score(b) - score(a)))
+  const change = (p: Partial<Filters>) => { set({ ...f, ...p }); setLimit(PAGE) }
+  const surprise = () => {
+    const fresh = list.filter((x) => !seen.includes(x.id)), pool = fresh.length ? fresh : list
+    if (pool.length) location.hash = `film-${pool[Math.floor(Math.random() * pool.length)].id}`
+  }
+  const active = f.country || f.genre || f.decade
+  return (
+    <>
+      <section className="hero">
+        <h1>Où va-t-on ce soir&nbsp;?</h1>
+        <WorldMap active={f.country} onPick={(c) => change({ country: c === f.country ? '' : c })} />
+        <div className="chips" role="group" aria-label="Pays">
+          <button aria-pressed={!f.country} onClick={() => change({ country: '' })}>Partout</button>
+          {COUNTRIES.map((c) => <button key={c.code} aria-pressed={f.country === c.code} onClick={() => change({ country: f.country === c.code ? '' : c.code })}>{c.name}</button>)}
+        </div>
+      </section>
+      <section className="wrap">
+        <div className="filters">
+          <label>Genre<select id="genre" value={f.genre} onChange={(e) => change({ genre: e.target.value })}><option value="">Tous</option>{genres.map((g) => <option key={g}>{g}</option>)}</select></label>
+          <label>Époque<select id="decade" value={f.decade} onChange={(e) => change({ decade: e.target.value })}><option value="">Toutes</option>{decades.map((d) => <option key={d} value={d}>Années {d}</option>)}</select></label>
+          <label>Trier par<select id="sort" value={f.sort} onChange={(e) => change({ sort: e.target.value })}><option value="note">Meilleure note</option><option value="rt">Rotten Tomatoes</option><option value="new">Plus récents</option></select></label>
+        </div>
+        <button className="main" onClick={surprise} disabled={!list.length}>Surprends-moi</button>
+        <h2>{list.length} film{list.length > 1 ? 's' : ''}{f.country && `, ${countryName(f.country)}`}</h2>
+        {data.demo && <p className="small">Sélection de départ. Les notes IMDb et les affiches arriveront avec les clés TMDB et OMDb.</p>}
+        {!list.length && <p>Aucun film ne correspond. {active && <button className="link" onClick={() => change({ country: '', genre: '', decade: '' })}>Effacer les filtres</button>}</p>}
+        <div className="grid">{list.slice(0, limit).map((x) => <Card key={x.id} film={x} seen={seen.includes(x.id)} />)}</div>
+        {list.length > limit && <button className="ghost" onClick={() => setLimit(limit + PAGE)}>Voir plus de films</button>}
+      </section>
+    </>
+  )
+}
+
+function FilmPage({ film, films, saved, toggle }: { film: Film; films: Film[] } & ReturnType<typeof useSaved>) {
+  const seen = saved.seen.includes(film.id), later = saved.later.includes(film.id)
+  const lesson = LESSONS.find((l) => l.films.includes(film.id))
+  const near = films.filter((x) => x.id !== film.id && !saved.seen.includes(x.id))
+    .map((x) => ({ x, s: x.genres.filter((g) => film.genres.includes(g)).length + (x.country === film.country ? 2 : 0) }))
+    .sort((a, b) => b.s - a.s).slice(0, 4)
+  const q = encodeURIComponent(`${film.originalTitle} ${film.year ?? ''} trailer`)
+  return (
+    <article className="wrap film">
+      <a className="back" href="#explorer">Retour aux films</a>
+      <div className="top">
+        <Poster film={film} big />
+        <div>
+          <h1>{film.title}</h1>
+          {film.originalTitle !== film.title && <p className="orig">{film.originalTitle}</p>}
+          <p>{[countryName(film.country), film.year, film.runtime && `${film.runtime} min`].filter(Boolean).join(', ')}<br />{film.genres.join(', ')}</p>
+          <dl className="scores">
+            <div><dt>IMDb</dt><dd>{film.imdb ? film.imdb.toFixed(1).replace('.', ',') : <small>à venir</small>}</dd></div>
+            <div><dt>Rotten Tomatoes</dt><dd>{film.rt != null ? `${film.rt} %` : <small>pas de note</small>}</dd></div>
+          </dl>
+        </div>
+      </div>
+      <div className="acts">
+        <button className="main" aria-pressed={seen} onClick={() => toggle('seen', film.id)}>{seen ? 'Vu, dans ton passeport' : 'Je l’ai vu'}</button>
+        {!seen && <button className="ghost" aria-pressed={later} onClick={() => toggle('later', film.id)}>{later ? 'Dans ta liste' : 'À voir plus tard'}</button>}
+      </div>
+      <p className="syn">{film.synopsis || 'Pas encore de résumé en français.'}</p>
+      <p className="small">{film.director && <>Réalisation : {film.director}. </>}{film.cinematographer && <>Image : {film.cinematographer}.</>}</p>
+      <p className="links">
+        <a target="_blank" rel="noopener" href={film.trailer ? `https://www.youtube.com/watch?v=${film.trailer}` : `https://www.youtube.com/results?search_query=${q}`}>Bande-annonce</a>
+        <a target="_blank" rel="noopener" href={`https://letterboxd.com/imdb/${film.imdbId}`}>Letterboxd</a>
+        <a target="_blank" rel="noopener" href={`https://www.imdb.com/title/${film.imdbId}/`}>IMDb</a>
+      </p>
+      {film.facts.length > 0 && <section>
+        <h2>Le savais-tu&nbsp;?</h2>
+        <ul className="facts">{film.facts.map((x) => <li key={x.text}><b>{x.type}</b>{x.text}</li>)}</ul>
+        {film.source && <p className="small">Source : <a target="_blank" rel="noopener" href={film.source}>article Wikipédia du film</a></p>}
+      </section>}
+      {film.watch.length > 0 && <section className="look"><h2>À remarquer en regardant</h2><ul>{film.watch.map((x) => <li key={x}>{x}</li>)}</ul></section>}
+      {lesson && <p><a href={`#lecon-${lesson.id}`}>Leçon liée : {lesson.title}</a></p>}
+      {near.length > 0 && <section><h2>Dans le même esprit</h2><div className="grid">{near.map(({ x }) => <Card key={x.id} film={x} seen={false} />)}</div></section>}
+    </article>
+  )
+}
+
+function LessonBlock({ l, films, seen, open }: { l: Lesson; films: Film[]; seen: string[]; open: boolean }) {
+  const [pick, setPick] = useState<number | null>(null)
+  return (
+    <details open={open} id={l.id}>
+      <summary><b>{l.title}</b><span>{l.when}</span></summary>
+      <p>{l.idea}</p>
+      <h3>À repérer</h3>
+      <ul>{l.spot.map((s) => <li key={s}>{s}</li>)}</ul>
+      <div className="grid">{l.films.flatMap((id) => films.filter((f) => f.id === id)).map((f) => <Card key={f.id} film={f} seen={seen.includes(f.id)} />)}</div>
+      <p className="small">Pour continuer : {l.more}</p>
+      <div className="quiz">
+        <h3>{l.quiz.q}</h3>
+        {l.quiz.options.map((o, i) => <button key={o} disabled={pick !== null} className={pick === null ? '' : i === l.quiz.answer ? 'good' : i === pick ? 'bad' : ''} onClick={() => setPick(i)}>{o}</button>)}
+        <p aria-live="polite">{pick !== null && `${pick === l.quiz.answer ? 'Exact.' : `La réponse était « ${l.quiz.options[l.quiz.answer]} ».`} ${l.quiz.why}`}</p>
+      </div>
+    </details>
+  )
+}
+
+function Passport({ films, saved }: { films: Film[]; saved: { seen: string[]; later: string[] } }) {
+  const get = (ids: string[]) => ids.flatMap((id) => films.filter((f) => f.id === id))
+  const seen = get(saved.seen), later = get(saved.later)
+  const codes = [...new Set(seen.map((f) => f.country))]
+  return (
+    <>
+      <section className="hero">
+        <h1>{codes.length ? `${codes.length} pays visité${codes.length > 1 ? 's' : ''}` : 'Ton passeport est vide'}</h1>
+        <WorldMap lit={codes} />
+        <p>{codes.length ? `${seen.length} film${seen.length > 1 ? 's' : ''} vu${seen.length > 1 ? 's' : ''}. Il te reste ${COUNTRIES.length - codes.length} pays.` : 'Marque un film comme vu pour recevoir ton premier tampon.'}</p>
+      </section>
+      <section className="wrap">
+        <div className="stamps">{COUNTRIES.map((c) => { const n = seen.filter((f) => f.country === c.code).length; return <div key={c.code} className={n ? 'got' : ''}><b>{c.name}</b><span>{n ? `${n} film${n > 1 ? 's' : ''}` : 'à découvrir'}</span></div> })}</div>
+        {later.length > 0 && <><h2>À voir plus tard</h2><div className="grid">{later.map((f) => <Card key={f.id} film={f} seen={false} />)}</div></>}
+        {seen.length > 0 && <><h2>Films vus</h2><div className="grid">{seen.map((f) => <Card key={f.id} film={f} seen />)}</div></>}
+        <p className="small">Le passeport est enregistré sur cet appareil.</p>
+      </section>
+    </>
+  )
+}
+
+export default function App() {
+  const [data, setData] = useState<Data | null>(null)
+  const [error, setError] = useState(false)
+  const [filters, setFilters] = useState<Filters>({ country: '', genre: '', decade: '', sort: 'note' })
+  const hash = useHash()
+  const store = useSaved()
+  useEffect(() => { loadFilms().then(setData, () => setError(true)) }, [])
+  const lessonId = hash.startsWith('lecon-') ? hash.slice(6) : ''
+  useEffect(() => { if (lessonId && data) document.getElementById(lessonId)?.scrollIntoView() }, [lessonId, data])
+
+  const film = data?.films.find((f) => `film-${f.id}` === hash)
+  const tab = lessonId || hash === 'apprendre' ? 'apprendre' : hash === 'passeport' ? 'passeport' : 'explorer'
+  return (
+    <>
+      <header><a href="#explorer" className="logo">CineTerra</a>
+        <nav>{[['explorer', 'Explorer'], ['apprendre', 'Apprendre'], ['passeport', 'Passeport']].map(([id, t]) => <a key={id} href={`#${id}`} aria-current={tab === id ? 'page' : undefined}>{t}</a>)}</nav>
+      </header>
+      <main>
+        {error && <p className="wrap">Les films ne se chargent pas. Recharge la page.</p>}
+        {!data && !error && <p className="wrap">Chargement des films…</p>}
+        {data && (film ? <FilmPage key={film.id} film={film} films={data.films} {...store} />
+          : tab === 'apprendre' ? <section className="wrap learn"><h1>Apprends à regarder</h1><p>Six courants, ce qui les rend uniques et les films pour commencer.</p>{LESSONS.map((l, i) => <LessonBlock key={l.id + lessonId} l={l} films={data.films} seen={store.saved.seen} open={lessonId ? l.id === lessonId : i === 0} />)}</section>
+          : tab === 'passeport' ? <Passport films={data.films} saved={store.saved} />
+          : <Explore data={data} seen={store.saved.seen} f={filters} set={setFilters} />)}
+      </main>
+      <footer className="small">Ce produit utilise l’API TMDB mais n’est ni approuvé ni certifié par TMDB. Notes via OMDb. Fun facts d’après Wikipédia (CC BY-SA).</footer>
+    </>
+  )
+}

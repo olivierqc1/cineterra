@@ -1,0 +1,49 @@
+import { useEffect, useState } from 'react'
+import countries from '../config/countries.json'
+
+export type Film = {
+  id: string; imdbId: string; title: string; originalTitle: string; year: number | null; country: string
+  genres: string[]; runtime: number | null; director: string | null; cinematographer: string | null
+  imdb: number | null; imdbVotes: number | null; rt: number | null; poster: string | null; trailer: string | null
+  synopsis: string; facts: { type: string; text: string }[]; watch: string[]; source: string | null
+}
+export type Data = { updatedAt: string; demo: boolean; films: Film[] }
+
+export const COUNTRIES = countries
+export const countryName = (code: string) => countries.find((c) => c.code === code)?.name ?? code
+
+declare global { interface Window { __FILMS__?: Data } }
+export async function loadFilms(): Promise<Data> {
+  if (window.__FILMS__) return window.__FILMS__
+  const r = await fetch('/data/films.json')
+  if (!r.ok) throw new Error(String(r.status))
+  return r.json()
+}
+
+export type Saved = { seen: string[]; later: string[] }
+const KEY = 'cineterra.v1'
+export function useSaved() {
+  const [saved, set] = useState<Saved>(() => {
+    try { const s = JSON.parse(localStorage.getItem(KEY) ?? ''); return { seen: s.seen ?? [], later: s.later ?? [] } }
+    catch { return { seen: [], later: [] } }
+  })
+  useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(saved)) } catch { /* stockage indisponible */ } }, [saved])
+  const toggle = (list: keyof Saved, id: string) => set((s) => {
+    const on = !s[list].includes(id)
+    const next = { ...s, [list]: on ? [...s[list], id] : s[list].filter((x) => x !== id) }
+    if (list === 'seen' && on) next.later = next.later.filter((x) => x !== id)
+    return next
+  })
+  return { saved, toggle }
+}
+
+export function useHash() {
+  const read = () => location.hash.slice(1) || 'explorer'
+  const [hash, set] = useState(read)
+  useEffect(() => {
+    const on = () => { set(read()); scrollTo(0, 0) }
+    addEventListener('hashchange', on)
+    return () => removeEventListener('hashchange', on)
+  }, [])
+  return hash
+}
