@@ -1,6 +1,6 @@
 # CineTerra
 
-App web de découverte de films du monde : carte, filtres, fiches avec fun facts, mini-leçons et passeport. Interface en français, pensée d'abord pour mobile.
+App web de découverte de films du monde : carte, filtres, fiches avec fun facts, mini-leçons et passeport. Interface en français et en espagnol, pensée d'abord pour mobile.
 
 ## Stack
 - React + Vite + TypeScript, sans routeur (navigation par hash : `#explorer`, `#apprendre`, `#passeport`, `#film-<id>`).
@@ -19,7 +19,7 @@ App web de découverte de films du monde : carte, filtres, fiches avec fun facts
 ## Règles
 - Aucun service payant : ne pas ajouter d'appel à une API d'IA (Claude ou autre). Olivier ne veut rien payer.
 - Aucun fun fact sans source. Les 20 premiers films ont des textes écrits d'après Wikipédia ; les suivants reçoivent des faits de Wikidata.
-- Les fiches existent en français et en espagnol (champ `es` de chaque film). L'interface reste en français.
+- Toute l'app existe en français et en espagnol. Interface : `t('français', 'español')` de `src/i18n.ts` ; fiches : champ `es` de chaque film ; leçons : bloc `ES` de `src/data/lessons.ts`. Tout nouveau texte doit avoir ses deux versions.
 - Les films vus sont masqués par défaut dans Explorer.
 - Pas de spoilers. Pas de scraping de Letterboxd : un lien suffit.
 - Garder l'attribution TMDB, OMDb, Wikipédia et Wikidata en pied de page.

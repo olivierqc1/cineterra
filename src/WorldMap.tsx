@@ -1,5 +1,6 @@
 import type { MouseEvent } from 'react'
 import map from './data/map.json'
+import { t } from './i18n'
 import { COUNTRIES } from './lib'
 
 const dots = map.dots as unknown as Record<string, [number, number]>
@@ -15,7 +16,7 @@ export default function WorldMap({ active, lit, onPick }: { active?: string; lit
     if (d < 40 * s) onPick(code)
   }
   return (
-    <svg className="map" viewBox={`0 0 ${map.width} ${map.height}`} onClick={pick} role="img" aria-label="Carte du monde des films">
+    <svg className="map" viewBox={`0 0 ${map.width} ${map.height}`} onClick={pick} role="img" aria-label={t('Carte du monde des films', 'Mapa mundial de las películas')}>
       {map.shapes.map((s, i) => {
         const code = byIso.get(s.id)
         const on = code && (lit ? lit.includes(code) : true)

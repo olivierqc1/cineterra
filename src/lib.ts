@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import countries from '../config/countries.json'
 import awards from '../config/awards.json'
+import { lang } from './i18n'
 
 export type Film = {
   id: string; imdbId: string; title: string; originalTitle: string; year: number | null; country: string
@@ -17,7 +18,8 @@ export const awardInfo = (id: string) => awards.find((a) => a.id === id)
 export const topAward = (f: Film) => f.awards?.find((a) => a.won) ?? f.awards?.[0]
 
 export const COUNTRIES = countries
-export const countryName = (code: string) => countries.find((c) => c.code === code)?.name ?? code
+export const countryName = (code: string) => countries.find((c) => c.code === code)?.[lang === 'es' ? 'es' : 'name'] ?? code
+export const filmTitle = (f: Film) => (lang === 'es' && f.es?.title) || f.title
 
 declare global { interface Window { __FILMS__?: Data } }
 export async function loadFilms(): Promise<Data> {
