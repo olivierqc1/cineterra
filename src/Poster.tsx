@@ -1,4 +1,5 @@
-import type { Film } from './lib'
+import { t } from './i18n'
+import { filmTitle, type Film } from './lib'
 
 const SETS = [
   ['#ff5436', '#2b0613', '#ffd9d2'], ['#f7a9bd', '#7d1030', '#fff3f5'], ['#1f6f78', '#ffd9d2', '#0d3338'],
@@ -8,7 +9,7 @@ const seed = (s: string) => [...s].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >
 
 // Affiche officielle si TMDB l'a fournie, sinon une composition abstraite.
 export default function Poster({ film, big }: { film: Film; big?: boolean }) {
-  if (film.poster) return <img className="poster" loading="lazy" alt={`Affiche de ${film.title}`} src={`https://image.tmdb.org/t/p/${big ? 'w500' : 'w342'}${film.poster}`} />
+  if (film.poster) return <img className="poster" loading="lazy" alt={`${t('Affiche de', 'Cartel de')} ${filmTitle(film)}`} src={`https://image.tmdb.org/t/p/${big ? 'w500' : 'w342'}${film.poster}`} />
   const n = seed(film.id), [bg, a, b] = SETS[n % SETS.length], k = (n >> 4) % 5, x = 60 + (n >> 7) % 80
   return (
     <div className="poster made" style={{ background: bg, color: a }} aria-hidden="true">
@@ -19,7 +20,7 @@ export default function Poster({ film, big }: { film: Film; big?: boolean }) {
         {k === 3 && <><path d={`M0 180 L${x} 30 L200 180Z`} fill={a} /><circle cx={200 - x / 2} cy="50" r="22" fill={b} /></>}
         {k === 4 && <><path d="M0 0H200L100 180Z" fill={b} /><circle cx="100" cy="70" r="34" fill={a} /></>}
       </svg>
-      <span>{film.title}</span>
+      <span>{filmTitle(film)}</span>
     </div>
   )
 }
