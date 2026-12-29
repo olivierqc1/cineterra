@@ -84,7 +84,7 @@ export default function ForYou({ films, taste, ratings, seen, later, onRate, car
       <h2>{t('Noter des films', 'Puntuar películas')}</h2>
       <p className="small">{t('Tes notes restent sur cet appareil. Un film noté compte comme vu.', 'Tus notas se quedan en este dispositivo. Una película puntuada cuenta como vista.')}</p>
       <ul className="torate">{toRate.map((f) => <li key={f.id}>
-        <div><b><a href={`#film-${f.id}`}>{filmTitle(f)}</a></b> {f.year}{later.includes(f.id) && ` · ${t('dans ta liste', 'en tu lista')}`}</div>
+        <div><b><a href={`#film-${f.id}`}>{filmTitle(f)}</a></b> {f.year}{later.includes(f.id) && ` · ${t('dans ta wishlist', 'en tu wishlist')}`}</div>
         <Rate label={`${t('Ta note pour', 'Tu nota para')} ${filmTitle(f)}`} onRate={(n) => onRate(f.id, n)} />
         <button className="link" onClick={() => setPassed([...passed, f.id])}>{t('Je ne l’ai pas vu', 'No la he visto')}</button>
       </li>)}</ul>
