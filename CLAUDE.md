@@ -16,10 +16,14 @@ App web de découverte de films du monde : carte, filtres, fiches avec fun facts
 - Les notes IMDb viennent du fichier public d'IMDb (usage non commercial) ; OMDb sert surtout pour Rotten Tomatoes, limité à 1000 appels par jour.
 - Un pays avec peu de bons films est complété jusqu'à 10 avec ses meilleurs, à partir de 6 sur IMDb (`pickBest`).
 - Coproductions : `countries` liste tous les pays d'un film, `country` est le principal.
+- À chaque mise à jour, un film passé sous 6 sur IMDb (et sous 80 % sur Rotten Tomatoes) est retiré (`keeps`).
 - Le minimum de votes varie selon le pays, sinon les petits pays disparaissent.
 
 - Prix (`config/awards.json`) : gagnants et nommés viennent de Wikidata. Un film primé ou nommé passe avec 6,5 sur IMDb et moitié moins de votes. Chaque prix est toujours affiché avec son explication, en français et en espagnol.
 - `data/ecartes.json` : films déjà examinés et refusés, revus après 120 jours. Ça économise la limite OMDb.
+
+- Suggestions (`src/taste.ts`, page « Pour toi ») : notes de 1 à 10 dans `cineterra.v1`, similarité entre films (style, pays, cinéma régional, époque, équipe), tout dans le navigateur.
+- Incontournables : 5 meilleurs films par pays ou cinéma régional (note pondérée par les votes) et grands prix à 7,3 et plus. C'est la vue par défaut d'Explorer.
 
 ## Règles
 - Aucun service payant : ne pas ajouter d'appel à une API d'IA (Claude ou autre). Olivier ne veut rien payer.

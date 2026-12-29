@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { parseOmdb, isSelected, wikidataFacts, wikidataIds, isStale, awardQuery, readAwardRows, pickBest } from './lib.mjs'
+import { parseOmdb, isSelected, wikidataFacts, wikidataIds, isStale, awardQuery, readAwardRows, pickBest, keeps } from './lib.mjs'
 
 test('parseOmdb lit les notes et tolère N/A', () => {
   assert.deepEqual(parseOmdb({ Response: 'True', imdbRating: '8.1', imdbVotes: '12,345', Ratings: [{ Source: 'Rotten Tomatoes', Value: '97%' }] }), { imdb: 8.1, imdbVotes: 12345, rt: 97 })
@@ -47,6 +47,11 @@ test('pickBest complète un pays peu représenté avec ses meilleurs films', () 
   assert.deepEqual(pickBest([film(7.2, 30), film(4, 5000)], kenya).map((x) => x.r.imdb), [7.2]) // découverte
   assert.equal(pickBest([film(7.2, 30)], kenya, 1).length, 0)
   assert.equal(pickBest(Array.from({ length: 40 }, () => film(8, 900)), kenya).length, 25)
+})
+test('keeps retire un film dont la note est tombée sous 6', () => {
+  assert.equal(keeps({ imdb: 4.7, rt: null, watch: [] }), false)
+  assert.equal(keeps({ imdb: 5.5, rt: 81, watch: [] }), true)
+  assert.equal(keeps({ imdb: 6, rt: null, watch: [] }), true)
 })
 test('isStale', () => {
   assert.equal(isStale(null, 30), true)
