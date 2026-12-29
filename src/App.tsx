@@ -1,22 +1,29 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { awardInfo, COUNTRIES, countriesOf, countryName, cultureIntro, cultureLinks, cultureOf, CULTURES, culturesIn, cultureText, isDiscovery, plain, filmTitle, loadFilms, useHash, useSaved, useSetting, topAward, type Data, type Film } from './lib'
 import { factType, genreName, lang, plural, saveLang, t, type Lang } from './i18n'
 import { lessonsIn, type Lesson } from './data/lessons'
 import ForYou, { Rate } from './ForYou'
 import Poster from './Poster'
 import { essentials, solid, Taste } from './taste'
+import Wishlist from './Wishlist'
 import WorldMap, { regionName, regionOf, REGIONS, type Region } from './WorldMap'
 
 const PAGE = 24
 const films_ = (n: number) => plural(n, t('film', 'película'), t('films', 'películas'))
 const note = (f: Film) => (f.imdb ? `IMDb ${f.imdb.toFixed(1).replace('.', ',')}` : f.rt != null ? `RT ${f.rt} %` : '')
 
+// Le cœur de chaque affiche, sans faire passer la wishlist par toutes les pages.
+const Wish = createContext<{ ids: string[]; toggle: (id: string) => void }>({ ids: [], toggle: () => {} })
+
+const Heart = ({ on }: { on: boolean }) => <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5 4.2 12.9a5 5 0 0 1 7.1-7.1l.7.7.7-.7a5 5 0 0 1 7.1 7.1z" fill={on ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinejoin="round" /></svg>
+
 function Card({ film, seen, onSeen, why }: { film: Film; seen: boolean; onSeen?: () => void; why?: string }) {
+  const wish = useContext(Wish), wished = wish.ids.includes(film.id)
   const top = topAward(film)
   const badge = top && awardInfo(top.id)?.[lang === 'es' ? 'badgeEs' : 'badge'][top.won ? 'won' : 'nominated']
   const culture = cultureOf(film)
   const markText = seen ? t('Pas encore vu', 'Aún no la he visto') : t('Déjà vu', 'Ya la he visto')
-  const link = (
+  const link = (<div className="holder">
     <a className="card" href={`#film-${film.id}`}>
       <Poster film={film} />
       <b>{filmTitle(film)}</b>
@@ -26,7 +33,8 @@ function Card({ film, seen, onSeen, why }: { film: Film; seen: boolean; onSeen?:
       {isDiscovery(film) && <span className="prize">{t('Découverte : peu de votes', 'Descubrimiento: pocos votos')}</span>}
       {badge && <span className={top.won ? 'prize won' : 'prize'}>{badge}</span>}
     </a>
-  )
+    {!seen && <button className="heart" aria-pressed={wished} aria-label={`${wished ? t('Retirer de la wishlist', 'Quitar de la wishlist') : t('Ajouter à la wishlist', 'Añadir a la wishlist')} : ${filmTitle(film)}`} onClick={() => wish.toggle(film.id)}><Heart on={wished} /></button>}
+  </div>)
   return onSeen ? <div className="cell">{link}<button className="mark" aria-pressed={seen} aria-label={`${markText}: ${filmTitle(film)}`} onClick={onSeen}>{markText}</button></div> : link
 }
 
@@ -149,7 +157,7 @@ function FilmPage({ film, saved, toggle, rate, taste }: { film: Film; taste: Tas
       </div>
       <div className="acts">
         <button className="main" aria-pressed={seen} onClick={() => toggle('seen', film.id)}>{seen ? t('Vu, dans ton passeport', 'Vista, en tu pasaporte') : t('Je l’ai vu', 'La he visto')}</button>
-        {!seen && <button className="ghost" aria-pressed={later} onClick={() => toggle('later', film.id)}>{later ? t('Dans ta liste', 'En tu lista') : t('À voir plus tard', 'Ver más tarde')}</button>}
+        {!seen && <button className="ghost" aria-pressed={later} onClick={() => toggle('later', film.id)}>{later ? t('Dans ta wishlist', 'En tu wishlist') : t('Ajouter à ma wishlist', 'Añadir a mi wishlist')}</button>}
       </div>
       {isDiscovery(film) && <p className="small">{t(`Découverte : seulement ${film.imdbVotes} votes sur IMDb. La note n’est pas encore fiable.`, `Descubrimiento: solo ${film.imdbVotes} votos en IMDb. La nota aún no es fiable.`)}</p>}
       <p className="syn">{c.synopsis || t('Pas encore de résumé en français.', 'Todavía no hay resumen en español.')}</p>
@@ -236,7 +244,7 @@ function Passport({ films, saved, restore }: { films: Film[] } & Pick<ReturnType
       </section>
       <section className="wrap">
 {codes.length > 0 && <div className="stamps">{codes.map((c) => <div key={c} className="got"><b>{countryName(c)}</b><span>{films_(seen.filter((f) => countriesOf(f).includes(c)).length)}</span>{culturesIn(c).filter((k) => seen.some((f) => cultureOf(f)?.id === k.id)).map((k) => <span key={k.id}>{cultureText(k).name}</span>)}</div>)}</div>}
-        {later.length > 0 && <><h2>{t('À voir plus tard', 'Ver más tarde')}</h2><div className="grid">{later.map((f) => <Card key={f.id} film={f} seen={false} />)}</div></>}
+        {later.length > 0 && <p><a href="#wishlist">{t('Ma wishlist :', 'Mi wishlist:')} {films_(later.length)}</a></p>}
         {seen.length > 0 && <><h2>{t('Films vus', 'Películas vistas')}</h2><div className="grid">{seen.map((f) => <Card key={f.id} film={f} seen />)}</div></>}
         <p className="small">{t('Le passeport est enregistré dans ce navigateur, sur cet appareil.', 'El pasaporte se guarda en este navegador, en este dispositivo.')}</p>
         <Backup saved={saved} restore={restore} />
@@ -260,11 +268,12 @@ export default function App() {
   useEffect(() => { if (lessonId && data) document.getElementById(lessonId)?.scrollIntoView() }, [lessonId, data])
 
   const film = data?.films.find((f) => `film-${f.id}` === hash)
-  const tab = lessonId || hash === 'apprendre' ? 'apprendre' : hash === 'passeport' ? 'passeport' : hash === 'pour-toi' ? 'pour-toi' : 'explorer'
+  const tab = lessonId || hash === 'apprendre' ? 'apprendre' : hash === 'passeport' ? 'passeport' : hash === 'pour-toi' ? 'pour-toi' : hash === 'wishlist' ? 'wishlist' : 'explorer'
   return (
-    <>
+    <Wish.Provider value={{ ids: store.saved.later, toggle: (id) => store.toggle('later', id) }}>
       <header><a href="#explorer" className="logo">CineTerra</a>
         <nav>{[['explorer', t('Explorer', 'Explorar')], ['pour-toi', t('Pour toi', 'Para ti')], ['apprendre', t('Apprendre', 'Aprender')], ['passeport', t('Passeport', 'Pasaporte')]].map(([id, name]) => <a key={id} href={`#${id}`} aria-current={tab === id ? 'page' : undefined}>{name}</a>)}</nav>
+        <a className="wishlink" href="#wishlist" aria-current={tab === 'wishlist' ? 'page' : undefined} aria-label={`${t('Ma wishlist', 'Mi wishlist')} (${store.saved.later.length})`}><Heart on={store.saved.later.length > 0} />{store.saved.later.length || ''}</a>
         <div className="lang" role="group" aria-label={t('Langue', 'Idioma')}>{([['fr', 'FR', 'Français'], ['es', 'ES', 'Español']] as const).map(([k, n, full]) => <button key={k} lang={k} aria-label={full} aria-pressed={lang === k} onClick={() => pickLang(k)}>{n}</button>)}</div>
       </header>
       <main>
@@ -272,11 +281,12 @@ export default function App() {
         {!data && !error && <p className="wrap">{t('Chargement des films…', 'Cargando las películas…')}</p>}
         {data && (film ? <FilmPage key={film.id} film={film} saved={store.saved} toggle={store.toggle} rate={store.rate} taste={taste!} />
           : tab === 'pour-toi' ? <ForYou films={data.films} taste={taste!} ratings={store.saved.ratings} seen={store.saved.seen} later={store.saved.later} onRate={store.rate} card={(f, why) => <Card film={f} seen={store.saved.seen.includes(f.id)} why={why} />} />
+          : tab === 'wishlist' ? <Wishlist films={data.films} ids={store.saved.later} onRemove={(id) => store.toggle('later', id)} onSeen={(id) => store.toggle('seen', id)} card={(f) => <Card film={f} seen={false} />} />
           : tab === 'apprendre' ? <section className="wrap learn"><h1>{t('Apprends à regarder', 'Aprende a mirar')}</h1><p>{t('Six courants, ce qui les rend uniques et les films pour commencer.', 'Seis corrientes, lo que las hace únicas y las películas para empezar.')}</p>{lessonsIn(lang).map((l, i) => <LessonBlock key={l.id + lessonId} l={l} films={data.films} seen={store.saved.seen} open={lessonId ? l.id === lessonId : i === 0} />)}</section>
           : tab === 'passeport' ? <Passport films={data.films} saved={store.saved} restore={store.restore} />
           : <Explore data={data} seen={store.saved.seen} toggle={store.toggle} f={filters} set={setFilters} />)}
       </main>
       <footer className="small">{t('Ce produit utilise l’API TMDB mais n’est ni approuvé ni certifié par TMDB. Notes via OMDb et IMDb (usage non commercial). Fun facts d’après Wikipédia (CC BY-SA) et Wikidata.', 'Este producto usa la API de TMDB, pero no está avalado ni certificado por TMDB. Notas de OMDb e IMDb (uso no comercial). Curiosidades según Wikipedia (CC BY-SA) y Wikidata.')}</footer>
-    </>
+    </Wish.Provider>
   )
 }

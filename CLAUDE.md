@@ -25,6 +25,8 @@ App web de découverte de films du monde : carte, filtres, fiches avec fun facts
 - Suggestions (`src/taste.ts`, page « Pour toi ») : notes de 1 à 10 dans `cineterra.v1`, similarité entre films (style, pays, cinéma régional, époque, équipe), tout dans le navigateur.
 - Incontournables : 5 meilleurs films par pays ou cinéma régional (note pondérée par les votes) et grands prix à 7,3 et plus. C'est la vue par défaut d'Explorer.
 
+- Wishlist (`#wishlist`) : champ `later` de `cineterra.v1`. Cœur sur chaque affiche et dans l'en-tête.
+
 ## Règles
 - Aucun service payant : ne pas ajouter d'appel à une API d'IA (Claude ou autre). Olivier ne veut rien payer.
 - Aucun fun fact sans source. Les 20 premiers films ont des textes écrits d'après Wikipédia ; les suivants reçoivent des faits de Wikidata.
