@@ -1,28 +1,46 @@
 import type { MouseEvent } from 'react'
 import map from './data/map.json'
 import { t } from './i18n'
-import { COUNTRIES } from './lib'
+import { COUNTRIES, countryName } from './lib'
 
-const dots = map.dots as unknown as Record<string, [number, number]>
+export type Region = 'africa' | 'europe' | 'asia' | 'north' | 'south' | 'oceania'
+export const REGIONS: Region[] = ['africa', 'north', 'south', 'asia', 'europe', 'oceania']
+export const regionName = (r: Region) => ({
+  africa: t('Afrique', 'África'), europe: t('Europe', 'Europa'), asia: t('Asie', 'Asia'),
+  north: t('Amérique du Nord et centrale', 'América del Norte y Central'), south: t('Amérique du Sud', 'América del Sur'), oceania: t('Océanie', 'Oceanía'),
+})[r]
+export const regionOf = (code: string) => COUNTRIES.find((c) => c.code === code)?.region as Region | undefined
 
-export default function WorldMap({ active, lit, onPick }: { active?: string; lit?: string[]; onPick?: (code: string) => void }) {
-  const byIso = new Map(COUNTRIES.map((c) => [c.iso, c.code]))
-  // Sur un téléphone les pays sont petits : un appui choisit le point le plus proche.
-  const pick = (e: MouseEvent<SVGSVGElement>) => {
-    if (!onPick) return
-    const box = e.currentTarget.getBoundingClientRect(), s = map.width / box.width
-    const x = (e.clientX - box.left) * s, y = (e.clientY - box.top) * s
-    const [code, d] = Object.entries(dots).map(([c, p]) => [c, Math.hypot(p[0] - x, p[1] - y)] as const).sort((a, b) => a[1] - b[1])[0]
-    if (d < 40 * s) onPick(code)
+const points = map.points as unknown as Record<string, [number, number, number]> // x, y, taille
+const TOUCH = 26 // taille en pixels à partir de laquelle un pays se touche facilement
+
+type Props = { lit: Set<string>; active?: string; region?: Region | null; onPick?: (code: string) => void; onRegion?: (r: Region) => void }
+
+export default function WorldMap({ lit, active, region, onPick, onRegion }: Props) {
+  const [x, y, w, h] = region ? map.regions[region] : [0, 0, map.width, map.height]
+
+  const click = (e: MouseEvent<SVGSVGElement>) => {
+    const m = e.currentTarget.getScreenCTM()
+    if (!onPick || !m) return
+    const px = (e.clientX - m.e) / m.a, py = (e.clientY - m.f) / m.d
+    // Le pays touché, sinon le plus proche du doigt.
+    let code = (e.target as Element).getAttribute('data-c') || ''
+    if (!code || (region && points[code][2] * m.a < TOUCH)) {
+      const [near, d] = Object.entries(points).map(([c, p]) => [c, Math.hypot(p[0] - px, p[1] - py)] as const).sort((a, b) => a[1] - b[1])[0]
+      if (d * m.a < 30) code = near
+    }
+    if (!code) return
+    const zone = regionOf(code)
+    if (!region && zone && points[code][2] * m.a < TOUCH) onRegion?.(zone)
+    else onPick(code)
   }
+
+  const dot = w / 110
   return (
-    <svg className="map" viewBox={`0 0 ${map.width} ${map.height}`} onClick={pick} role="img" aria-label={t('Carte du monde des films', 'Mapa mundial de las películas')}>
-      {map.shapes.map((s, i) => {
-        const code = byIso.get(s.id)
-        const on = code && (lit ? lit.includes(code) : true)
-        return <path key={i} d={s.d} className={code && code === active ? 'on' : on ? 'has' : ''} />
-      })}
-      {!lit && Object.entries(dots).map(([c, [x, y]]) => <circle key={c} cx={x} cy={y} r={c === active ? 15 : 9} className={c === active ? 'on' : ''} />)}
+    <svg className={onPick ? 'map' : 'map still'} viewBox={`${x} ${y} ${w} ${h}`} onClick={click} role="img" aria-label={t('Carte du monde des films', 'Mapa mundial de las películas')}>
+      {map.shapes.map((s, i) => <path key={i} d={s.d} data-c={s.c || undefined} className={s.c && s.c === active ? 'on' : lit.has(s.c) ? 'has' : ''}>{s.c && <title>{countryName(s.c)}</title>}</path>)}
+      {map.extra.filter((c) => region || c === active).map((c) => <circle key={c} data-c={c} cx={points[c][0]} cy={points[c][1]} r={dot} className={c === active ? 'on' : lit.has(c) ? 'has' : ''} />)}
+      {active && points[active] && points[active][2] < w / 12 && <circle className="ring" cx={points[active][0]} cy={points[active][1]} r={dot * 2.6} />}
     </svg>
   )
 }

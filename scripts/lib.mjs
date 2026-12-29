@@ -15,6 +15,20 @@ export function isSelected(f, country, awarded = false) {
   return (f.imdb ?? 0) >= (awarded ? MIN_IMDB_AWARDED : MIN_IMDB) || (f.rt ?? 0) >= MIN_RT
 }
 
+// Choisit les films d'un pays. Si peu de films atteignent la note voulue, on complète avec
+// les meilleurs disponibles, pour qu'un pays peu représenté ait quand même quelque chose à proposer.
+export const ENOUGH = 10
+const MIN_IMDB_FILL = 6
+const MIN_VOTES_FILL = 100
+export function pickBest(candidates, country, have = 0, max = 25) {
+  const best = [...candidates].sort((a, b) => (b.r.imdb ?? 0) - (a.r.imdb ?? 0))
+  const good = best.filter((x) => isSelected(x.r, country, x.awarded)).slice(0, max)
+  const missing = ENOUGH - have - good.length
+  if (missing <= 0) return good
+  const fill = best.filter((x) => !good.includes(x) && (x.r.imdb ?? 0) >= MIN_IMDB_FILL && (x.r.imdbVotes ?? 0) >= MIN_VOTES_FILL)
+  return [...good, ...fill.slice(0, missing)]
+}
+
 // Fun facts gratuits, tirés de Wikidata. `labels` associe un identifiant à ses noms { fr, es }.
 const PROPS = [
   { id: 'P915', type: 'Tournage', fr: 'Lieux de tournage : ', es: 'Lugares de rodaje: ' },
