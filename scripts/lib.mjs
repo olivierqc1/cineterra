@@ -32,6 +32,10 @@ export function pickBest(candidates, country, have = 0, max = 25) {
   return [...good, ...fill.slice(0, missing)]
 }
 
+// Un film déjà choisi reste tant qu'il garde 6 sur IMDb, ou 80 % sur Rotten Tomatoes.
+// Les fiches écrites à la main (champ watch) restent toujours.
+export const keeps = (f) => f.watch?.length > 0 || f.imdb == null || f.imdb >= MIN_IMDB_FILL || (f.rt ?? 0) >= MIN_RT
+
 // Fun facts gratuits, tirés de Wikidata. `labels` associe un identifiant à ses noms { fr, es }.
 const PROPS = [
   { id: 'P915', type: 'Tournage', fr: 'Lieux de tournage : ', es: 'Lugares de rodaje: ' },

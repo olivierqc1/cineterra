@@ -4,7 +4,7 @@ import { readFile, writeFile } from 'node:fs/promises'
 import { createInterface } from 'node:readline'
 import { Readable } from 'node:stream'
 import { createGunzip } from 'node:zlib'
-import { parseOmdb, isSelected, wikidataFacts, wikidataIds, isStale, awardQuery, readAwardRows, pickBest } from './lib.mjs'
+import { parseOmdb, isSelected, wikidataFacts, wikidataIds, isStale, awardQuery, readAwardRows, pickBest, keeps } from './lib.mjs'
 
 const { TMDB_TOKEN, OMDB_KEY } = process.env
 if (!TMDB_TOKEN || !OMDB_KEY) { console.error('Il manque TMDB_TOKEN ou OMDB_KEY.'); process.exit(1) }
@@ -207,6 +207,13 @@ for (const f of [...films.values()].sort((a, b) => (a.ratingsAt ?? '').localeCom
   const r = await ratings(f.imdbId)
   if (r) Object.assign(f, { imdb: r.imdb ?? f.imdb, imdbVotes: r.imdbVotes ?? f.imdbVotes, rt: r.rt ?? f.rt, ratingsAt: today })
 })
+
+// Le fichier d'IMDb est plus à jour qu'OMDb : il a le dernier mot. Puis on retire les films passés sous la barre.
+for (const f of films.values()) {
+  const x = imdb?.get(f.id)
+  if (x) { f.imdb = x[0]; f.imdbVotes = x[1] }
+  if (!keeps(f)) { films.delete(f.id); rejects[f.id] = rejects[f.tmdbId] = today; console.log(`Retiré : ${f.title} (${f.imdb})`) }
+}
 
 // 5. Fun facts gratuits de Wikidata pour les films sans texte écrit à la main.
 const todo = [...films.values()].filter((f) => f.wikidataId && !f.facts.length && isStale(f.factsAt, 90))

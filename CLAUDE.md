@@ -16,6 +16,7 @@ App web de découverte de films du monde : carte, filtres, fiches avec fun facts
 - Les notes IMDb viennent du fichier public d'IMDb (usage non commercial) ; OMDb sert surtout pour Rotten Tomatoes, limité à 1000 appels par jour.
 - Un pays avec peu de bons films est complété jusqu'à 10 avec ses meilleurs, à partir de 6 sur IMDb (`pickBest`).
 - Coproductions : `countries` liste tous les pays d'un film, `country` est le principal.
+- À chaque mise à jour, un film passé sous 6 sur IMDb (et sous 80 % sur Rotten Tomatoes) est retiré (`keeps`).
 - Le minimum de votes varie selon le pays, sinon les petits pays disparaissent.
 
 - Prix (`config/awards.json`) : gagnants et nommés viennent de Wikidata. Un film primé ou nommé passe avec 6,5 sur IMDb et moitié moins de votes. Chaque prix est toujours affiché avec son explication, en français et en espagnol.
