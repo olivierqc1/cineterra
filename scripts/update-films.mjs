@@ -1,15 +1,17 @@
 // Met à jour public/data/films.json. Lancé par .github/workflows/films.yml.
 // Deux clés gratuites : TMDB_TOKEN et OMDB_KEY. Aucun service payant.
 import { readFile, writeFile } from 'node:fs/promises'
-import { parseOmdb, isSelected, wikidataFacts, wikidataIds, isStale, awardQuery, readAwardRows } from './lib.mjs'
+import { createInterface } from 'node:readline'
+import { Readable } from 'node:stream'
+import { createGunzip } from 'node:zlib'
+import { parseOmdb, isSelected, wikidataFacts, wikidataIds, isStale, awardQuery, readAwardRows, pickBest } from './lib.mjs'
 
 const { TMDB_TOKEN, OMDB_KEY } = process.env
 if (!TMDB_TOKEN || !OMDB_KEY) { console.error('Il manque TMDB_TOKEN ou OMDB_KEY.'); process.exit(1) }
 
 const FILE = process.env.FILMS_FILE ?? new URL('../public/data/films.json', import.meta.url)
 const REJECTS_FILE = process.env.REJECTS_FILE ?? new URL('../data/ecartes.json', import.meta.url)
-const AGENT = 'CineTerra/0.3 (https://github.com/olivierqc1/cineterra)'
-const PAGES = Number(process.env.PAGES ?? 4)          // 20 films par page et par pays
+const AGENT = 'CineTerra/0.4 (https://github.com/olivierqc1/cineterra)'
 const OMDB_MAX = Number(process.env.OMDB_MAX ?? 900)  // limite gratuite : 1000 par jour
 const today = new Date().toISOString().slice(0, 10)
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
@@ -35,6 +37,30 @@ async function ratings(imdbId) {
   }
 }
 
+// Notes IMDb de tous les films, publiées chaque jour par IMDb (usage personnel et non commercial).
+async function loadImdb() {
+  const res = await fetch('https://datasets.imdbws.com/title.ratings.tsv.gz')
+  if (!res.ok) throw new Error(`${res.status} datasets.imdbws.com`)
+  const map = new Map()
+  for await (const line of createInterface({ input: Readable.fromWeb(res.body).pipe(createGunzip()) })) {
+    const [id, note, votes] = line.split('\t')
+    if (Number(votes) >= 100) map.set(id, [Number(note), Number(votes)])
+  }
+  if (!map.size) throw new Error('fichier IMDb vide')
+  return map
+}
+// Sans ce fichier, on se rabat sur OMDb, limité à 1000 appels par jour.
+async function quickRatings(id) {
+  if (!imdb) return ratings(id)
+  const x = imdb.get(id)
+  return x ? { imdb: x[0], imdbVotes: x[1], rt: null } : null
+}
+
+async function pool(items, fn, size = 6) {
+  const todo = items.values()
+  await Promise.all(Array.from({ length: size }, async () => { for (const x of todo) await fn(x) }))
+}
+
 function fromTmdb(d, country) {
   const crew = (job) => d.credits?.crew?.filter((c) => c.job === job).map((c) => c.name).join(' et ') || null
   const t = d.translations?.translations?.filter((x) => x.iso_639_1 === 'es' && x.data?.overview) ?? []
@@ -42,7 +68,7 @@ function fromTmdb(d, country) {
   const v = d.videos?.results?.filter((x) => x.site === 'YouTube' && x.type === 'Trailer') ?? []
   return {
     id: d.imdb_id, imdbId: d.imdb_id, tmdbId: d.id, title: d.title, originalTitle: d.original_title,
-    year: Number(d.release_date?.slice(0, 4)) || null, country, genres: d.genres.map((g) => g.name),
+    year: Number(d.release_date?.slice(0, 4)) || null, country, countries: [...new Set([country, ...(d.origin_country ?? []).filter((o) => isoCodes.includes(o))])], genres: d.genres.map((g) => g.name),
     runtime: d.runtime || null, director: crew('Director'), cinematographer: crew('Director of Photography'),
     poster: d.poster_path, trailer: (v.find((x) => x.official) ?? v[0])?.key ?? null, synopsis: d.overview || '',
     wikidataId: d.external_ids?.wikidata_id || null,
@@ -54,10 +80,12 @@ const details = (id) => tmdb(`/movie/${id}`, { append_to_response: 'credits,vide
 const wikidata = (ids, props, extra = {}) => json(`https://www.wikidata.org/w/api.php?${new URLSearchParams({ action: 'wbgetentities', ids: ids.join('|'), props, format: 'json', ...extra })}`, { headers: { 'User-Agent': AGENT } })
 const chunks = (list, n = 50) => Array.from({ length: Math.ceil(list.length / n) }, (_, i) => list.slice(i * n, i * n + n))
 
+const isoCodes = []
 const base = JSON.parse(await readFile(FILE, 'utf8'))
 const countries = JSON.parse(await readFile(new URL('../config/countries.json', import.meta.url), 'utf8'))
 const AWARDS = JSON.parse(await readFile(new URL('../config/awards.json', import.meta.url), 'utf8'))
 const rejects = JSON.parse(await readFile(REJECTS_FILE, 'utf8'))
+isoCodes.push(...countries.map((c) => c.code))
 const films = new Map(base.films.map((f) => [f.id, f]))
 const errors = []
 const attempt = async (label, fn) => { try { return await fn() } catch (e) { errors.push(`${label} : ${e.message}`); return null } }
@@ -70,8 +98,17 @@ for (const f of [...films.values()].filter((f) => !f.tmdbId)) await attempt(f.ti
   Object.assign(f, { tmdbId: d.tmdbId, poster: d.poster, trailer: d.trailer })
 })
 
+// Tous les pays d'origine de chaque film, pour le retrouver depuis chacun d'eux.
+for (const f of films.values()) f.countries ??= null
+await pool([...films.values()].filter((f) => !f.countries && f.tmdbId), (f) => attempt(f.title, async () => {
+  const d = await tmdb(`/movie/${f.tmdbId}`)
+  f.countries = [...new Set([f.country, ...(d.origin_country ?? []).filter((o) => isoCodes.includes(o))])]
+}))
+for (const f of films.values()) f.countries ??= [f.country]
+const imdb = await attempt('Notes IMDb', loadImdb)
+console.log(imdb ? `Notes IMDb : ${imdb.size} titres` : 'Notes IMDb indisponibles, on passe par OMDb')
+
 // 2. Prix et nominations, d'après Wikidata.
-const isoCodes = countries.map((c) => c.code)
 const awards = new Map() // imdbId -> [{ id, won, year }], dans l'ordre de config/awards.json
 const awardIsos = new Map()
 const answered = new Set()
@@ -92,45 +129,61 @@ const order = AWARDS.map((a) => a.id)
 const awardsOf = (f) => [...(f.awards ?? []).filter((a) => !answered.has(a.id)), ...(awards.get(f.id) ?? [])].sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id))
 for (const f of films.values()) f.awards = awardsOf(f)
 
-// 3. Chercher de nouveaux films : les primés et nommés, puis les mieux notés de chaque pays.
-const known = new Set([...films.values()].flatMap((f) => [f.id, f.tmdbId]))
+// 3. Chercher les bons films de chaque pays.
+const byCode = new Map(countries.map((c) => [c.code, c]))
+const searched = base.searched ?? {} // pays -> date de la dernière recherche
+const known = new Map([...films.values()].flatMap((f) => [[f.id, f], [f.tmdbId, f]]))
 const skip = (key) => known.has(key) || !isStale(rejects[key], 120)
-const ranked = [...awards].filter(([imdb]) => !skip(imdb)).sort((a, b) => b[1].filter((x) => x.won).length - a[1].filter((x) => x.won).length)
-const lists = countries.map((c) => ranked.filter(([imdb]) => awardIsos.get(imdb).includes(c.code)).map(([imdb]) => ({ imdb })))
-for (const c of countries) {
-  const list = []
-  for (let page = 1; page <= PAGES; page++) {
-    const r = await attempt(`${c.name}, page ${page}`, () => tmdb('/discover/movie', { with_origin_country: c.code, sort_by: 'vote_average.desc', 'vote_count.gte': c.minTmdbVotes, include_adult: 'false', page }))
-    list.push(...(r?.results ?? []).map((m) => ({ id: m.id, c })))
-    if (!r || page >= r.total_pages) break
-  }
-  lists.push(list)
-}
-// On alterne les listes, pour qu'aucun pays ne consomme toute la limite OMDb.
-const queue = []
-for (let i = 0; lists.some((l) => i < l.length); i++) for (const l of lists) if (l[i]) queue.push(l[i])
-for (const q of queue) {
-  if (omdbCalls >= OMDB_MAX) break
-  if (skip(q.imdb ?? q.id)) continue
-  known.add(q.imdb ?? q.id)
-  await attempt(`Film ${q.imdb ?? q.id}`, async () => {
-    const id = q.id ?? (await tmdb(`/find/${q.imdb}`, { external_source: 'imdb_id' })).movie_results?.[0]?.id
-    const d = id && (await details(id))
-    // Coproductions : le premier pays d'origine que l'app connaît.
-    const c = q.c ?? countries.find((x) => x.code === d?.origin_country?.find((o) => isoCodes.includes(o)))
-    if (!d?.imdb_id || !c) { rejects[q.imdb ?? q.id] = today; return }
-    if (films.has(d.imdb_id)) return
-    known.add(id).add(d.imdb_id)
-    const f = fromTmdb(d, c.code)
-    const r = await ratings(f.id)
-    if (!r) return
-    if (isSelected(r, c, awards.has(f.id))) films.set(f.id, { ...f, ...r, ratingsAt: today, facts: [], watch: [], awards: awardsOf(f), source: null })
-    else rejects[f.id] = rejects[id] = today // revu dans 120 jours
-  })
+const isMain = (c) => c.pages >= 4
+const add = (f, code) => { if (f && !f.countries.includes(code)) f.countries.push(code) }
+const candidates = new Map(countries.map((c) => [c.code, []]))
+const seen = new Set()
+
+async function consider(tmdbId, wanted, awarded) {
+  if (!tmdbId || seen.has(tmdbId) || skip(tmdbId)) return
+  seen.add(tmdbId)
+  const d = await details(tmdbId)
+  const c = wanted ?? byCode.get(d.origin_country?.find((o) => byCode.has(o)))
+  if (!d.imdb_id || !c) { rejects[tmdbId] = today; return }
+  if (films.has(d.imdb_id)) return
+  const r = await quickRatings(d.imdb_id)
+  if (!r) { if (imdb) rejects[tmdbId] = today; return }
+  // Sous 7 sur IMDb, un bon score Rotten Tomatoes peut suffire : on le demande à OMDb.
+  if (imdb && r.imdb >= 6 && r.imdb < 7 && r.imdbVotes >= c.minImdbVotes && omdbCalls < OMDB_MAX / 3) r.rt = (await attempt(`OMDb ${d.imdb_id}`, () => ratings(d.imdb_id)))?.rt ?? null
+  candidates.get(c.code).push({ f: fromTmdb(d, c.code), r, awarded })
 }
 
-// 4. Rafraîchir les notes de plus de 30 jours.
-for (const f of films.values()) if (isStale(f.ratingsAt, 30) && omdbCalls < OMDB_MAX) await attempt(f.title, async () => {
+const ranked = [...awards].filter(([id]) => !skip(id)).sort((a, b) => b[1].filter((x) => x.won).length - a[1].filter((x) => x.won).length)
+const awarded = new Set(countries.flatMap((c) => ranked.filter(([id]) => awardIsos.get(id).includes(c.code)).slice(0, isMain(c) ? 400 : 40).map(([id]) => id)))
+await pool([...awarded], (id) => attempt(`Film ${id}`, async () => {
+  const hit = (await tmdb(`/find/${id}`, { external_source: 'imdb_id' })).movie_results?.[0]
+  if (hit) await consider(hit.id, null, true)
+  else rejects[id] = today
+}))
+await pool(countries.filter((c) => isStale(searched[c.code], isMain(c) ? 6 : 30)), (c) => attempt(c.name, async () => {
+  for (let page = 1; page <= c.pages; page++) {
+    const r = await tmdb('/discover/movie', { with_origin_country: c.code, sort_by: isMain(c) ? 'vote_average.desc' : 'vote_count.desc', 'vote_count.gte': c.minTmdbVotes, 'with_runtime.gte': 50, include_adult: 'false', page })
+    for (const m of r.results) {
+      if (known.has(m.id)) add(known.get(m.id), c.code)
+      else await attempt(`Film ${m.id}`, () => consider(m.id, c, false))
+    }
+    if (page >= r.total_pages) break
+  }
+  searched[c.code] = today
+}))
+for (const c of countries) {
+  const list = candidates.get(c.code)
+  const have = [...films.values()].filter((f) => f.countries.includes(c.code)).length
+  const chosen = pickBest(list, c, have, isMain(c) ? 100 : 25)
+  for (const { f, r, awarded } of list) {
+    if (films.has(f.id)) add(films.get(f.id), c.code)
+    else if (chosen.some((x) => x.f === f)) films.set(f.id, { ...f, ...r, ratingsAt: r.rt == null ? null : today, facts: [], watch: [], awards: awardsOf(f), source: null })
+    else rejects[f.tmdbId] = rejects[f.id] = today // revu dans 120 jours
+  }
+}
+
+// 4. Compléter les notes Rotten Tomatoes, puis rafraîchir celles de plus de 30 jours.
+for (const f of [...films.values()].sort((a, b) => (a.ratingsAt ?? '').localeCompare(b.ratingsAt ?? ''))) if (isStale(f.ratingsAt, 30) && omdbCalls < OMDB_MAX) await attempt(f.title, async () => {
   const r = await ratings(f.imdbId)
   if (r) Object.assign(f, { imdb: r.imdb ?? f.imdb, imdbVotes: r.imdbVotes ?? f.imdbVotes, rt: r.rt ?? f.rt, ratingsAt: today })
 })
@@ -153,8 +206,10 @@ for (const group of chunks(todo)) await attempt('Wikidata', async () => {
 
 const list = [...films.values()]
 const demo = !list.some((f) => f.imdb)
-await writeFile(FILE, JSON.stringify({ updatedAt: today, demo, films: list }, null, 1))
+await writeFile(FILE, `{"updatedAt":"${today}","demo":${demo},"searched":${JSON.stringify(searched)},"films":[\n${list.map((f) => JSON.stringify(f)).join(',\n')}\n]}\n`)
 await writeFile(REJECTS_FILE, JSON.stringify(rejects, null, 0).replaceAll(',', ',\n') + '\n')
+const covered = countries.filter((c) => list.some((f) => f.countries.includes(c.code)))
+console.log(`${covered.length} pays sur ${countries.length} avec au moins un film`)
 console.log(`${list.length} films (${list.length - base.films.length} nouveaux), dont ${list.filter((f) => f.awards?.length).length} primés ou nommés, ${omdbCalls} appels OMDb, ${errors.length} erreurs`)
 errors.slice(0, 20).forEach((e) => console.log(' -', e))
 if (demo) { console.error('Aucune note IMDb reçue : vérifie les clés.'); process.exit(1) }

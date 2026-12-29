@@ -14,8 +14,8 @@ nav a{padding:10px;color:var(--soft);text-decoration:none;font-weight:600;border
 nav a[aria-current]{color:var(--ink);border-color:var(--hot)}
 .hero{background:#7d1030;padding:28px max(16px,calc((100vw - 1068px)/2)) 20px}
 .map{display:block;width:100%;max-height:60vh;margin:16px auto;cursor:pointer}
-.map path{fill:#96284a;stroke:#7d1030;stroke-width:1}.map path.has{fill:var(--pink)}.map path.on{fill:var(--hot)}
-.map circle{fill:#2b0613;stroke:#fff0ee;stroke-width:3}.map circle.on{fill:var(--hot)}
+.map path{fill:#96284a;stroke:#7d1030;stroke-width:.7}.map path.has{fill:var(--pink)}.map path.on{fill:var(--hot)}
+.map path,.map circle{vector-effect:non-scaling-stroke}.map circle{fill:#96284a;stroke:#fff0ee;stroke-width:1}.map circle.has{fill:var(--pink)}.map circle.on{fill:var(--hot)}.map .ring{fill:none;stroke:#fff0ee;stroke-width:3;pointer-events:none}.map.still{cursor:default}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:4px 4px 8px;margin:0 -4px;scrollbar-width:none}
 .chips button{flex:none;min-height:44px;padding:0 16px;border:0;border-radius:22px;background:#5a0a21;color:var(--ink);font-weight:600}
 .chips button[aria-pressed=true]{background:var(--ink);color:#7d1030}
@@ -67,3 +67,6 @@ footer{border-top:1px solid var(--line);margin-top:32px}
 .awards b{display:block;font-size:18px;line-height:1.25}.awards span{font-weight:600}.awards p{margin:8px 0 0}
 header .lang{margin-left:auto}header .lang button{padding:0 13px}.nb{white-space:nowrap}
 @media(max-width:600px){header .logo{order:0}header .lang{order:1}header nav{order:2;width:calc(100% + 10px)}}
+.where{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;min-height:44px;margin:0}.where b{font:400 22px/1.2 var(--title)}.where .link{min-height:44px;color:var(--ink);font-weight:700}
+.find{display:block;width:100%;max-width:480px;min-height:46px;margin:8px 0;padding:0 14px;font:16px Figtree,sans-serif;color:var(--ink);background:#5a0a21;border:1px solid #96284a;border-radius:8px}.find::placeholder{color:var(--soft)}
+.chips .none{opacity:.55}.chips span{padding:10px 0}

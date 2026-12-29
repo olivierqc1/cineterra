@@ -10,7 +10,10 @@ App web de découverte de films du monde : carte, filtres, fiches avec fun facts
 ## Données
 - `scripts/update-films.mjs`, lancé chaque lundi par GitHub Actions (ou à la main), interroge TMDB et OMDb.
 - Les clés sont des secrets GitHub : `TMDB_TOKEN`, et `OMDB_KEY`. Ne jamais les mettre dans `src/` ni dans une variable `VITE_*`.
-- Ajouter un pays : une ligne dans `config/countries.json`, plus son point dans `dots` de `src/data/map.json`.
+- La carte couvre 175 pays. `config/countries.json` et `src/data/map.json` sont générés par `scripts/make-map.mjs` : ne pas les modifier à la main.
+- Les notes IMDb viennent du fichier public d'IMDb (usage non commercial) ; OMDb sert surtout pour Rotten Tomatoes, limité à 1000 appels par jour.
+- Un pays avec peu de bons films est complété jusqu'à 10 avec ses meilleurs, à partir de 6 sur IMDb (`pickBest`).
+- Coproductions : `countries` liste tous les pays d'un film, `country` est le principal.
 - Le minimum de votes varie selon le pays, sinon les petits pays disparaissent.
 
 - Prix (`config/awards.json`) : gagnants et nommés viennent de Wikidata. Un film primé ou nommé passe avec 6,5 sur IMDb et moitié moins de votes. Chaque prix est toujours affiché avec son explication, en français et en espagnol.

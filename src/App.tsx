@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useState } from 'react'
-import { awardInfo, COUNTRIES, countryName, filmTitle, loadFilms, useHash, useSaved, useSetting, topAward, type Data, type Film } from './lib'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { awardInfo, COUNTRIES, countriesOf, countryName, plain, filmTitle, loadFilms, useHash, useSaved, useSetting, topAward, type Data, type Film } from './lib'
 import { factType, genreName, lang, plural, saveLang, t, type Lang } from './i18n'
 import { lessonsIn, type Lesson } from './data/lessons'
 import Poster from './Poster'
-import WorldMap from './WorldMap'
+import WorldMap, { regionName, regionOf, REGIONS, type Region } from './WorldMap'
 
 const PAGE = 24
 const films_ = (n: number) => plural(n, t('film', 'película'), t('films', 'películas'))
@@ -31,16 +31,24 @@ function Explore({ data, seen, toggle, f, set }: { data: Data; seen: string[]; t
   const [hide, setHide] = useSetting('cineterra.masquer', 'oui')
   const [last, setLast] = useState<Film | null>(null)
   const [limit, setLimit] = useState(PAGE)
+  const [region, setRegion] = useState<Region | null>(regionOf(f.country) ?? null)
+  const [find, setFind] = useState('')
+  const results = useRef<HTMLHeadingElement>(null)
+  const count = useMemo(() => { const m = new Map<string, number>(); for (const x of data.films) for (const c of countriesOf(x)) m.set(c, (m.get(c) ?? 0) + 1); return m }, [data])
+  const lit = useMemo(() => new Set(count.keys()), [count])
+  const names = COUNTRIES.filter((c) => (find ? plain(countryName(c.code)).includes(plain(find.trim())) : c.region === region))
+    .sort((a, b) => Number(lit.has(b.code)) - Number(lit.has(a.code)) || countryName(a.code).localeCompare(countryName(b.code), lang))
   const genres = useMemo(() => [...new Set(data.films.flatMap((x) => x.genres))].sort((a, b) => genreName(a).localeCompare(genreName(b), lang)), [data, lang])
   const decades = useMemo(() => [...new Set(data.films.flatMap((x) => (x.year ? [Math.floor(x.year / 10) * 10] : [])))].sort((a, b) => b - a), [data])
   const score = (x: Film) => Math.max((x.imdb ?? 0) * 10, x.imdb ? 0 : x.rt ?? 0)
   const match = data.films
-    .filter((x) => (!f.country || x.country === f.country) && (!f.genre || x.genres.includes(f.genre)) && (!f.prize || x.awards?.some((a) => a.won || f.prize === 'tous')) && (!f.decade || (x.year && Math.floor(x.year / 10) * 10 === +f.decade)))
+    .filter((x) => (!f.country || countriesOf(x).includes(f.country)) && (!f.genre || x.genres.includes(f.genre)) && (!f.prize || x.awards?.some((a) => a.won || f.prize === 'tous')) && (!f.decade || (x.year && Math.floor(x.year / 10) * 10 === +f.decade)))
     .sort((a, b) => (f.sort === 'rt' ? (b.rt ?? 0) - (a.rt ?? 0) : f.sort === 'new' ? (b.year ?? 0) - (a.year ?? 0) : score(b) - score(a)))
   const list = hide === 'oui' ? match.filter((x) => !seen.includes(x.id)) : match
   const hidden = match.length - list.length
   const mark = (x: Film) => { setLast(seen.includes(x.id) ? null : x); toggle('seen', x.id) }
   const change = (p: Partial<Filters>) => { set({ ...f, ...p }); setLimit(PAGE) }
+  const pick = (country: string) => { change({ country }); if (country) setRegion(regionOf(country) ?? null) }
   const surprise = () => {
     const fresh = list.filter((x) => !seen.includes(x.id)), pool = fresh.length ? fresh : list
     if (pool.length) location.hash = `film-${pool[Math.floor(Math.random() * pool.length)].id}`
@@ -50,11 +58,20 @@ function Explore({ data, seen, toggle, f, set }: { data: Data; seen: string[]; t
     <>
       <section className="hero">
         <h1>{lang === 'es' ? '¿Adónde vamos esta noche?' : <>Où <span className="nb">va-t-on</span> ce soir&nbsp;?</>}</h1>
-        <WorldMap active={f.country} onPick={(c) => change({ country: c === f.country ? '' : c })} />
-        <div className="chips" role="group" aria-label={t('Pays', 'País')}>
-          <button aria-pressed={!f.country} onClick={() => change({ country: '' })}>{t('Partout', 'Todo el mundo')}</button>
-          {COUNTRIES.map((c) => <button key={c.code} aria-pressed={f.country === c.code} onClick={() => change({ country: f.country === c.code ? '' : c.code })}>{countryName(c.code)}</button>)}
+        <WorldMap lit={lit} active={f.country} region={region} onPick={(c) => pick(c === f.country ? '' : c)} onRegion={setRegion} />
+        <p className="where" aria-live="polite">
+          {f.country ? <><b>{countryName(f.country)}</b><button className="link" onClick={() => results.current?.scrollIntoView({ behavior: 'smooth' })}>{count.get(f.country) ? films_(count.get(f.country)!) : t('Aucun film pour l’instant', 'Ninguna película por ahora')}</button></>
+            : region ? t('Touche un pays.', 'Toca un país.') : t('Touche la carte pour choisir un pays.', 'Toca el mapa para elegir un país.')}
+        </p>
+        <div className="chips" role="group" aria-label={t('Régions', 'Regiones')}>
+          <button aria-pressed={!region} onClick={() => { setRegion(null); pick('') }}>{t('Monde', 'Mundo')}</button>
+          {REGIONS.map((r) => <button key={r} aria-pressed={region === r} onClick={() => { setRegion(r); if (f.country && regionOf(f.country) !== r) pick('') }}>{regionName(r)}</button>)}
         </div>
+        <input id="find" className="find" type="search" autoComplete="off" value={find} onChange={(e) => setFind(e.target.value)} placeholder={t('Chercher un pays : Kenya, Pérou…', 'Buscar un país: Kenia, Perú…')} aria-label={t('Chercher un pays', 'Buscar un país')} />
+        {(region || find) && <div className="chips" role="group" aria-label={t('Pays', 'País')}>
+          {names.map((c) => <button key={c.code} aria-pressed={f.country === c.code} className={lit.has(c.code) ? '' : 'none'} onClick={() => { pick(f.country === c.code ? '' : c.code); setFind('') }}>{countryName(c.code)}</button>)}
+          {!names.length && <span>{t('Aucun pays trouvé.', 'Ningún país encontrado.')}</span>}
+        </div>}
       </section>
       <section className="wrap">
         <div className="filters">
@@ -64,10 +81,10 @@ function Explore({ data, seen, toggle, f, set }: { data: Data; seen: string[]; t
           <label>{t('Trier par', 'Ordenar por')}<select id="sort" value={f.sort} onChange={(e) => change({ sort: e.target.value })}><option value="note">{t('Meilleure note', 'Mejor nota')}</option><option value="rt">Rotten Tomatoes</option><option value="new">{t('Plus récents', 'Más recientes')}</option></select></label>
         </div>
         <button className="main" onClick={surprise} disabled={!list.length}>{t('Surprends-moi', 'Sorpréndeme')}</button>
-        <h2>{films_(list.length)}{f.country && `, ${countryName(f.country)}`}</h2>
+        <h2 ref={results}>{films_(list.length)}{f.country && `, ${countryName(f.country)}`}</h2>
         {data.demo && <p className="small">{t('Sélection de départ. Les notes IMDb et les affiches arriveront bientôt.', 'Selección inicial. Las notas de IMDb y los carteles llegarán pronto.')}</p>}
         <label className="check"><input id="hide" type="checkbox" checked={hide === 'oui'} onChange={(e) => setHide(e.target.checked ? 'oui' : 'non')} />{t('Masquer les films déjà vus', 'Ocultar las que ya he visto')}{hidden > 0 && ` (${hidden})`}</label>
-        {!list.length && <p>{hidden ? t('Tu as déjà tout vu ici.', 'Aquí ya lo has visto todo.') : t('Aucun film ne correspond.', 'Ninguna película coincide.')} {active && <button className="link" onClick={() => change({ country: '', genre: '', decade: '', prize: '' })}>{t('Effacer les filtres', 'Borrar los filtros')}</button>}</p>}
+        {!list.length && <p>{hidden ? t('Tu as déjà tout vu ici.', 'Aquí ya lo has visto todo.') : f.country && !count.get(f.country) ? (data.searched?.[f.country] ? t('Pas encore de film assez bien noté pour ce pays. Essaie un pays voisin.', 'Aún no hay ninguna película con nota suficiente de este país. Prueba con un país vecino.') : t('Les films de ce pays arrivent à la prochaine mise à jour.', 'Las películas de este país llegarán con la próxima actualización.')) : t('Aucun film ne correspond.', 'Ninguna película coincide.')} {active && <button className="link" onClick={() => change({ country: '', genre: '', decade: '', prize: '' })}>{t('Effacer les filtres', 'Borrar los filtros')}</button>}</p>}
         <div className="grid">{list.slice(0, limit).map((x) => <Card key={x.id} film={x} seen={seen.includes(x.id)} onSeen={() => mark(x)} />)}</div>
         {last && seen.includes(last.id) && <div className="undo" role="status"><span>{filmTitle(last)} {t('est dans ton passeport.', 'está en tu pasaporte.')}</span><button className="link" onClick={() => mark(last)}>{t('Annuler', 'Deshacer')}</button></div>}
         {list.length > limit && <button className="ghost" onClick={() => setLimit(limit + PAGE)}>{t('Voir plus de films', 'Ver más películas')}</button>}
@@ -82,7 +99,7 @@ function FilmPage({ film, films, saved, toggle }: { film: Film; films: Film[] } 
   const seen = saved.seen.includes(film.id), later = saved.later.includes(film.id)
   const lesson = lessonsIn(lang).find((l) => l.films.includes(film.id))
   const near = films.filter((x) => x.id !== film.id && !saved.seen.includes(x.id))
-    .map((x) => ({ x, s: x.genres.filter((g) => film.genres.includes(g)).length + (x.country === film.country ? 2 : 0) }))
+    .map((x) => ({ x, s: x.genres.filter((g) => film.genres.includes(g)).length + (countriesOf(x).some((c) => countriesOf(film).includes(c)) ? 2 : 0) }))
     .sort((a, b) => b.s - a.s).slice(0, 4)
   const q = encodeURIComponent(`${film.originalTitle} ${film.year ?? ''} trailer`)
   return (
@@ -93,7 +110,7 @@ function FilmPage({ film, films, saved, toggle }: { film: Film; films: Film[] } 
         <div>
           <h1>{c.title}</h1>
           {film.originalTitle !== c.title && <p className="orig">{film.originalTitle}</p>}
-          <p>{[countryName(film.country), film.year, film.runtime && `${film.runtime} min`].filter(Boolean).join(', ')}<br />{film.genres.map(genreName).join(', ')}</p>
+          <p>{[countriesOf(film).map(countryName).join(' / '), film.year, film.runtime && `${film.runtime} min`].filter(Boolean).join(', ')}<br />{film.genres.map(genreName).join(', ')}</p>
           <dl className="scores">
             <div><dt>IMDb</dt><dd>{film.imdb ? film.imdb.toFixed(1).replace('.', ',') : <small>{t('à venir', 'pronto')}</small>}</dd></div>
             <div><dt>Rotten Tomatoes</dt><dd>{film.rt != null ? `${film.rt} %` : <small>{t('pas de note', 'sin nota')}</small>}</dd></div>
@@ -176,16 +193,16 @@ function Backup({ saved, restore }: Pick<ReturnType<typeof useSaved>, 'saved' | 
 function Passport({ films, saved, restore }: { films: Film[] } & Pick<ReturnType<typeof useSaved>, 'saved' | 'restore'>) {
   const get = (ids: string[]) => ids.flatMap((id) => films.filter((f) => f.id === id))
   const seen = get(saved.seen), later = get(saved.later)
-  const codes = [...new Set(seen.map((f) => f.country))]
+  const codes = [...new Set(seen.flatMap(countriesOf))]
   return (
     <>
       <section className="hero">
         <h1>{codes.length ? plural(codes.length, t('pays visité', 'país visitado'), t('pays visités', 'países visitados')) : t('Ton passeport est vide', 'Tu pasaporte está vacío')}</h1>
-        <WorldMap lit={codes} />
-        <p>{codes.length ? `${plural(seen.length, t('film vu', 'película vista'), t('films vus', 'películas vistas'))}. ${t('Pays à découvrir :', 'Países por descubrir:')} ${COUNTRIES.length - codes.length}.` : t('Marque un film comme vu pour recevoir ton premier tampon.', 'Marca una película como vista para recibir tu primer sello.')}</p>
+        <WorldMap lit={new Set(codes)} />
+        <p>{codes.length ? `${plural(seen.length, t('film vu', 'película vista'), t('films vus', 'películas vistas'))}. ${t('Pays à découvrir :', 'Países por descubrir:')} ${new Set(films.flatMap(countriesOf)).size - codes.length}.` : t('Marque un film comme vu pour recevoir ton premier tampon.', 'Marca una película como vista para recibir tu primer sello.')}</p>
       </section>
       <section className="wrap">
-        <div className="stamps">{COUNTRIES.map((c) => { const n = seen.filter((f) => f.country === c.code).length; return <div key={c.code} className={n ? 'got' : ''}><b>{countryName(c.code)}</b><span>{n ? films_(n) : t('à découvrir', 'por descubrir')}</span></div> })}</div>
+{codes.length > 0 && <div className="stamps">{codes.map((c) => <div key={c} className="got"><b>{countryName(c)}</b><span>{films_(seen.filter((f) => countriesOf(f).includes(c)).length)}</span></div>)}</div>}
         {later.length > 0 && <><h2>{t('À voir plus tard', 'Ver más tarde')}</h2><div className="grid">{later.map((f) => <Card key={f.id} film={f} seen={false} />)}</div></>}
         {seen.length > 0 && <><h2>{t('Films vus', 'Películas vistas')}</h2><div className="grid">{seen.map((f) => <Card key={f.id} film={f} seen />)}</div></>}
         <p className="small">{t('Le passeport est enregistré dans ce navigateur, sur cet appareil.', 'El pasaporte se guarda en este navegador, en este dispositivo.')}</p>
@@ -224,7 +241,7 @@ export default function App() {
           : tab === 'passeport' ? <Passport films={data.films} saved={store.saved} restore={store.restore} />
           : <Explore data={data} seen={store.saved.seen} toggle={store.toggle} f={filters} set={setFilters} />)}
       </main>
-      <footer className="small">{t('Ce produit utilise l’API TMDB mais n’est ni approuvé ni certifié par TMDB. Notes via OMDb. Fun facts d’après Wikipédia (CC BY-SA) et Wikidata.', 'Este producto usa la API de TMDB, pero no está avalado ni certificado por TMDB. Notas de OMDb. Curiosidades según Wikipedia (CC BY-SA) y Wikidata.')}</footer>
+      <footer className="small">{t('Ce produit utilise l’API TMDB mais n’est ni approuvé ni certifié par TMDB. Notes via OMDb et IMDb (usage non commercial). Fun facts d’après Wikipédia (CC BY-SA) et Wikidata.', 'Este producto usa la API de TMDB, pero no está avalado ni certificado por TMDB. Notas de OMDb e IMDb (uso no comercial). Curiosidades según Wikipedia (CC BY-SA) y Wikidata.')}</footer>
     </>
   )
 }

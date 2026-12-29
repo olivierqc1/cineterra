@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { parseOmdb, isSelected, wikidataFacts, wikidataIds, isStale, awardQuery, readAwardRows } from './lib.mjs'
+import { parseOmdb, isSelected, wikidataFacts, wikidataIds, isStale, awardQuery, readAwardRows, pickBest } from './lib.mjs'
 
 test('parseOmdb lit les notes et tolère N/A', () => {
   assert.deepEqual(parseOmdb({ Response: 'True', imdbRating: '8.1', imdbVotes: '12,345', Ratings: [{ Source: 'Rotten Tomatoes', Value: '97%' }] }), { imdb: 8.1, imdbVotes: 12345, rt: 97 })
@@ -37,6 +37,14 @@ test('readAwardRows : gagner l’emporte sur être nommé', () => {
   }
   assert.equal(readAwardRows([row('nm5', 1, 'FR')]).size, 0)
   assert.match(awardQuery(["Palme d'Or"], ['FR', 'IR']), /"Palme d'Or"@en[\s\S]*"FR" "IR"/)
+})
+test('pickBest complète un pays peu représenté avec ses meilleurs films', () => {
+  const film = (imdb, imdbVotes) => ({ r: { imdb, imdbVotes, rt: null } })
+  const kenya = { minImdbVotes: 300 }
+  const got = pickBest([film(6.4, 200), film(7.3, 900), film(5.1, 900), film(8.9, 12)], kenya)
+  assert.deepEqual(got.map((x) => x.r.imdb), [7.3, 6.4])
+  assert.equal(pickBest([film(6.4, 200)], kenya, 10).length, 0) // déjà assez de films
+  assert.equal(pickBest(Array.from({ length: 40 }, () => film(8, 900)), kenya).length, 25)
 })
 test('isStale', () => {
   assert.equal(isStale(null, 30), true)
