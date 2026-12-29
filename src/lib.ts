@@ -21,7 +21,12 @@ export const topAward = (f: Film) => f.awards?.find((a) => a.won) ?? f.awards?.[
 export const COUNTRIES = countries
 export const countryName = (code: string) => countries.find((c) => c.code === code)?.[lang === 'es' ? 'es' : 'name'] ?? code
 // Une coproduction se retrouve depuis chacun de ses pays.
-export const countriesOf = (f: Film) => f.countries ?? [f.country]
+// `main` corrige à la main les rares coproductions mal classées.
+const mainOf = cultureData.main as Record<string, string>
+export const countriesOf = (f: Film) => {
+  const all = f.countries ?? [f.country], main = mainOf[f.id]
+  return main ? [main, ...all.filter((c) => c !== main)] : all
+}
 // Cinémas régionaux : Québec, Bollywood, cinéma catalan… (config/cultures.json)
 export type Culture = (typeof cultureData.cultures)[number]
 export const CULTURES = cultureData.cultures

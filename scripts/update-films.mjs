@@ -93,7 +93,7 @@ const countries = JSON.parse(await readFile(new URL('../config/countries.json', 
 const AWARDS = JSON.parse(await readFile(new URL('../config/awards.json', import.meta.url), 'utf8'))
 const rejects = JSON.parse(await readFile(REJECTS_FILE, 'utf8'))
 isoCodes.push(...countries.map((c) => c.code))
-const { cultures } = JSON.parse(await readFile(new URL('../config/cultures.json', import.meta.url), 'utf8'))
+const { cultures, main: mainOf } = JSON.parse(await readFile(new URL('../config/cultures.json', import.meta.url), 'utf8'))
 const films = new Map(base.films.map((f) => [f.id, f]))
 const errors = []
 const attempt = async (label, fn) => { try { return await fn() } catch (e) { errors.push(`${label} : ${e.message}`); return null } }
@@ -147,7 +147,7 @@ const skip = (key) => known.has(key) || !isStale(rejects[key], 120)
 const isMain = (c) => c.pages >= 4
 const add = (f, code) => { if (f && !f.countries.includes(code)) f.countries.push(code) }
 // Une cible est un pays, ou un cinéma régional (config/cultures.json).
-const isCulture = (f, c) => f.countries[0] === c.country && c.langs.includes(f.lang)
+const isCulture = (f, c) => (mainOf[f.id] ?? f.countries[0]) === c.country && c.langs.includes(f.lang)
 const inTarget = (f, t) => (t.langs ? isCulture(f, t) : f.countries.includes(t.code))
 const keyOf = (t) => t.id ?? t.code
 const targets = [...cultures, ...countries]

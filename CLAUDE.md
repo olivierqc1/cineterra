@@ -15,7 +15,7 @@ App web de découverte de films du monde : carte, filtres, fiches avec fun facts
 - La carte couvre 199 pays. `config/countries.json` et `src/data/map.json` sont générés par `scripts/make-map.mjs` : ne pas les modifier à la main.
 - Les notes IMDb viennent du fichier public d'IMDb (usage non commercial) ; OMDb sert surtout pour Rotten Tomatoes, limité à 1000 appels par jour.
 - Un pays avec peu de bons films est complété jusqu'à 10 avec ses meilleurs, à partir de 6 sur IMDb (`pickBest`).
-- Coproductions : `countries` liste tous les pays d'un film, `country` est le principal.
+- Coproductions : `countries` liste tous les pays d'un film, le principal en premier (pays du premier producteur). Les erreurs se corrigent dans `main` de `config/cultures.json`.
 - À chaque mise à jour, un film passé sous 6 sur IMDb (et sous 80 % sur Rotten Tomatoes) est retiré (`keeps`).
 - Le minimum de votes varie selon le pays, sinon les petits pays disparaissent.
 
