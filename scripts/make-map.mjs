@@ -3,13 +3,16 @@
 import { geoNaturalEarth1, geoPath } from 'd3-geo'
 import { feature } from 'topojson-client'
 import { createRequire } from 'node:module'
-import { writeFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 const require = createRequire(import.meta.url)
 const world = require('world-atlas/countries-110m.json')
 const info = require('world-countries')
 
 // Trop petits pour cette carte, mais avec un vrai cinéma : affichés par un point.
-const EXTRA = ['HK', 'SG', 'MT', 'MU', 'CV', 'BH']
+const EXTRA = ['HK', 'SG', 'MT', 'MU', 'CV', 'BH', 'AD', 'AG', 'BB', 'KM', 'DM', 'FM', 'GD', 'KI', 'KN', 'LC', 'LI', 'MC', 'MV', 'MH', 'NR', 'PW', 'SM', 'ST', 'SC', 'TO', 'TV', 'VA', 'VC', 'WS']
+// À l'est de la ligne de changement de date : dessinés près des Fidji plutôt qu'à l'autre bout de la carte.
+const MOVED = { TO: [179.5, -21], WS: [179.5, -13.6] }
+const { cultures } = JSON.parse(readFileSync(new URL('../config/cultures.json', import.meta.url)))
 // Pas de cinéma propre, ou rattachés à un autre pays.
 const SKIP = ['AQ', 'TF', 'FK', 'GL', 'NC', 'EH']
 const NAMES = { HK: ['Hong Kong', 'Hong Kong'], PS: ['Palestine', 'Palestina'], CD: ['RD Congo', 'RD del Congo'], CG: ['Congo', 'Congo'], MM: ['Birmanie', 'Birmania'] }
@@ -41,7 +44,7 @@ for (const f of shapes) {
   const [[x0, y0], [x1, y1]] = path.bounds(main), [x, y] = path.centroid(main)
   points[code] = [r1(x), r1(y), r1(Math.max(x1 - x0, y1 - y0))]
 }
-for (const code of EXTRA) { const [lat, lng] = by2.get(code).latlng, [x, y] = proj([lng, lat]); points[code] = [r1(x), r1(y), 0] }
+for (const code of EXTRA) { const [lat, lng] = by2.get(code).latlng, [x, y] = proj(MOVED[code] ?? [lng, lat]); points[code] = [r1(x), r1(y), 0] }
 
 const regions = {}
 for (const [name, [w, e, s, n]] of Object.entries(BOXES)) {
@@ -51,7 +54,7 @@ for (const [name, [w, e, s, n]] of Object.entries(BOXES)) {
   regions[name] = [r1(x), r1(y), r1(Math.max(...xs) - x), r1(Math.max(...ys) - y)]
 }
 const height = Math.ceil(path.bounds(all)[1][1])
-writeFileSync(new URL('../src/data/map.json', import.meta.url), JSON.stringify({ width: 1000, height, regions, extra: EXTRA, points, shapes: out }))
+writeFileSync(new URL('../src/data/map.json', import.meta.url), JSON.stringify({ width: 1000, height, regions, extra: EXTRA, points, cultures: Object.fromEntries(cultures.map((c) => [c.id, proj(c.at).map(r1)])), shapes: out }))
 
 const fr = new Intl.DisplayNames('fr', { type: 'region' }), es = new Intl.DisplayNames('es', { type: 'region' })
 const list = Object.keys(points).map((code) => {

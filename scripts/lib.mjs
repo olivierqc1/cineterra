@@ -20,12 +20,15 @@ export function isSelected(f, country, awarded = false) {
 export const ENOUGH = 10
 const MIN_IMDB_FILL = 6
 const MIN_VOTES_FILL = 100
+const usable = (r) => (r.imdb ?? 0) >= MIN_IMDB_FILL && (r.imdbVotes ?? 0) >= MIN_VOTES_FILL
 export function pickBest(candidates, country, have = 0, max = 25) {
   const best = [...candidates].sort((a, b) => (b.r.imdb ?? 0) - (a.r.imdb ?? 0))
   const good = best.filter((x) => isSelected(x.r, country, x.awarded)).slice(0, max)
+  // Rien du tout : on montre jusqu'à 3 films prometteurs, même avec peu de votes. L'app les signale.
+  if (!have && !best.some((x) => usable(x.r))) return best.filter((x) => (x.r.imdb ?? 0) >= MIN_IMDB_FILL).slice(0, 3)
   const missing = ENOUGH - have - good.length
   if (missing <= 0) return good
-  const fill = best.filter((x) => !good.includes(x) && (x.r.imdb ?? 0) >= MIN_IMDB_FILL && (x.r.imdbVotes ?? 0) >= MIN_VOTES_FILL)
+  const fill = best.filter((x) => !good.includes(x) && usable(x.r))
   return [...good, ...fill.slice(0, missing)]
 }
 

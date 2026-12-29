@@ -44,6 +44,8 @@ test('pickBest complète un pays peu représenté avec ses meilleurs films', () 
   const got = pickBest([film(6.4, 200), film(7.3, 900), film(5.1, 900), film(8.9, 12)], kenya)
   assert.deepEqual(got.map((x) => x.r.imdb), [7.3, 6.4])
   assert.equal(pickBest([film(6.4, 200)], kenya, 10).length, 0) // déjà assez de films
+  assert.deepEqual(pickBest([film(7.2, 30), film(4, 5000)], kenya).map((x) => x.r.imdb), [7.2]) // découverte
+  assert.equal(pickBest([film(7.2, 30)], kenya, 1).length, 0)
   assert.equal(pickBest(Array.from({ length: 40 }, () => film(8, 900)), kenya).length, 25)
 })
 test('isStale', () => {

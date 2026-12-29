@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
 import countries from '../config/countries.json'
 import awards from '../config/awards.json'
+import cultureData from '../config/cultures.json'
 import { lang } from './i18n'
 
 export type Film = {
-  id: string; imdbId: string; title: string; originalTitle: string; year: number | null; country: string; countries?: string[]
+  id: string; imdbId: string; title: string; originalTitle: string; year: number | null; country: string; countries?: string[]; lang?: string | null
   genres: string[]; runtime: number | null; director: string | null; cinematographer: string | null
   imdb: number | null; imdbVotes: number | null; rt: number | null; poster: string | null; trailer: string | null
   synopsis: string; facts: { type: string; text: string }[]; watch: string[]; source: string | null
@@ -21,6 +22,16 @@ export const COUNTRIES = countries
 export const countryName = (code: string) => countries.find((c) => c.code === code)?.[lang === 'es' ? 'es' : 'name'] ?? code
 // Une coproduction se retrouve depuis chacun de ses pays.
 export const countriesOf = (f: Film) => f.countries ?? [f.country]
+// Cinémas régionaux : Québec, Bollywood, cinéma catalan… (config/cultures.json)
+export type Culture = (typeof cultureData.cultures)[number]
+export const CULTURES = cultureData.cultures
+export const culturesIn = (code: string) => CULTURES.filter((c) => c.country === code)
+export const cultureText = (c: Culture) => c[lang === 'es' ? 'es' : 'fr']
+export const cultureIntro = (code: string) => (cultureData.intros as Record<string, { fr: string; es: string }>)[code]?.[lang === 'es' ? 'es' : 'fr']
+export const cultureLinks = (code: string) => (cultureData.see as Record<string, string[]>)[code] ?? []
+export const cultureOf = (f: Film) => CULTURES.find((c) => c.country === countriesOf(f)[0] && c.langs.includes(f.lang ?? ''))
+// Moins de 100 votes sur IMDb : la note n'est pas encore fiable.
+export const isDiscovery = (f: Film) => f.imdbVotes != null && f.imdbVotes < 100
 export const plain = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 export const filmTitle = (f: Film) => (lang === 'es' && f.es?.title) || f.title
 

@@ -1,0 +1,436 @@
+{
+ "intros": {
+  "CA": {
+   "fr": "Le Canada a deux langues officielles et de nombreuses langues autochtones. Le Québec et le reste du pays ne regardent pas les mêmes films et n'ont pas les mêmes vedettes.",
+   "es": "Canadá tiene dos lenguas oficiales y muchas lenguas indígenas. Quebec y el resto del país no ven las mismas películas ni tienen las mismas estrellas."
+  },
+  "IN": {
+   "fr": "« Bollywood » désigne seulement le cinéma en hindi. L'Inde a une industrie par grande langue, chacune avec sa ville, ses studios et ses vedettes.",
+   "es": "«Bollywood» es solo el cine en hindi. India tiene una industria por cada gran lengua, cada una con su ciudad, sus estudios y sus estrellas."
+  },
+  "CN": {
+   "fr": "Le cinéma en langues chinoises vient de plusieurs endroits. Hong Kong et Taïwan ont leur propre page, car leurs industries ont grandi séparément, avec d'autres règles et d'autres publics.",
+   "es": "El cine en lenguas chinas viene de varios lugares. Hong Kong y Taiwán tienen su propia página, porque sus industrias crecieron por separado, con otras reglas y otros públicos."
+  },
+  "ES": {
+   "fr": "L'Espagne a plusieurs langues. Sous Franco, les langues autres que le castillan ont été durement réprimées, au cinéma aussi. Filmer en catalan, en basque ou en galicien garde donc un sens particulier.",
+   "es": "España tiene varias lenguas. Con Franco, las lenguas distintas del castellano fueron duramente reprimidas, también en el cine. Por eso rodar en catalán, euskera o gallego conserva un sentido especial."
+  },
+  "BE": {
+   "fr": "En Belgique, la culture dépend des communautés linguistiques. Films flamands et films francophones ont donc des aides, des vedettes et des publics différents.",
+   "es": "En Bélgica, la cultura depende de las comunidades lingüísticas. Por eso el cine flamenco y el francófono tienen ayudas, estrellas y públicos diferentes."
+  }
+ },
+ "see": {
+  "CN": [
+   "HK",
+   "TW"
+  ],
+  "HK": [
+   "CN",
+   "TW"
+  ],
+  "TW": [
+   "CN",
+   "HK"
+  ]
+ },
+ "cultures": [
+  {
+   "id": "CA-fr",
+   "country": "CA",
+   "langs": [
+    "fr"
+   ],
+   "at": [
+    -72,
+    50
+   ],
+   "minImdbVotes": 800,
+   "minTmdbVotes": 15,
+   "fr": {
+    "name": "Québec",
+    "why": "Le Québec est majoritairement francophone, avec sa propre histoire et sa propre culture. À la fin des années 1950, ses cinéastes ont pris leur place à l'Office national du film et ont aidé à inventer le cinéma direct, tourné caméra à l'épaule. Le public suit : le film canadien le plus vu de l'année est souvent québécois."
+   },
+   "es": {
+    "name": "Quebec",
+    "why": "Quebec es mayoritariamente francófono, con su propia historia y su propia cultura. A finales de los años cincuenta, sus cineastas se hicieron un lugar en el Office national du film y ayudaron a inventar el cine directo, rodado cámara al hombro. El público responde: la película canadiense más vista del año suele ser quebequesa."
+   },
+   "source": "https://en.wikipedia.org/wiki/Cinema_of_Quebec"
+  },
+  {
+   "id": "CA-en",
+   "country": "CA",
+   "langs": [
+    "en"
+   ],
+   "at": [
+    -117,
+    55
+   ],
+   "minImdbVotes": 5000,
+   "minTmdbVotes": 150,
+   "fr": {
+    "name": "Canada anglophone",
+    "why": "Il partage sa langue avec Hollywood, juste à côté. Ses films doivent donc se battre pour attirer leur propre public, et beaucoup de talents partent travailler aux États-Unis."
+   },
+   "es": {
+    "name": "Canadá anglófono",
+    "why": "Comparte idioma con Hollywood, que está justo al lado. Sus películas tienen que luchar para atraer a su propio público, y mucho talento se va a trabajar a Estados Unidos."
+   },
+   "source": "https://en.wikipedia.org/wiki/Cinema_of_Canada"
+  },
+  {
+   "id": "CA-iu",
+   "country": "CA",
+   "langs": [
+    "iu"
+   ],
+   "at": [
+    -82,
+    69
+   ],
+   "minImdbVotes": 200,
+   "minTmdbVotes": 2,
+   "fr": {
+    "name": "Cinéma inuit",
+    "why": "Longtemps, les Inuits ont été filmés par d'autres. En 2001, Atanarjuat, de Zacharias Kunuk, est devenu le premier long métrage en inuktitut. Il a gagné la Caméra d'or à Cannes."
+   },
+   "es": {
+    "name": "Cine inuit",
+    "why": "Durante mucho tiempo, otros filmaron a los inuit. En 2001, Atanarjuat, de Zacharias Kunuk, fue el primer largometraje en inuktitut. Ganó la Cámara de Oro en Cannes."
+   },
+   "source": "https://en.wikipedia.org/wiki/Atanarjuat:_The_Fast_Runner"
+  },
+  {
+   "id": "IN-hi",
+   "country": "IN",
+   "langs": [
+    "hi"
+   ],
+   "at": [
+    73,
+    20.5
+   ],
+   "minImdbVotes": 5000,
+   "minTmdbVotes": 60,
+   "fr": {
+    "name": "Hindi (Bollywood)",
+    "why": "Basé à Mumbai, l'ancienne Bombay, d'où son surnom. C'est le cinéma indien le plus connu à l'étranger, avec ses grandes vedettes et ses numéros chantés."
+   },
+   "es": {
+    "name": "Hindi (Bollywood)",
+    "why": "Tiene su base en Bombay, de ahí su apodo. Es el cine indio más conocido en el extranjero, con sus grandes estrellas y sus números musicales."
+   },
+   "source": "https://en.wikipedia.org/wiki/Hindi_cinema"
+  },
+  {
+   "id": "IN-ta",
+   "country": "IN",
+   "langs": [
+    "ta"
+   ],
+   "at": [
+    79,
+    11
+   ],
+   "minImdbVotes": 3000,
+   "minTmdbVotes": 25,
+   "fr": {
+    "name": "Tamoul (Kollywood)",
+    "why": "Basé à Chennai, dans le quartier de Kodambakkam, qui lui donne son surnom. Le tamoul n'a pas la même origine que le hindi : c'est une langue du sud, avec sa propre littérature."
+   },
+   "es": {
+    "name": "Tamil (Kollywood)",
+    "why": "Tiene su base en Chennai, en el barrio de Kodambakkam, que le da su apodo. El tamil no tiene el mismo origen que el hindi: es una lengua del sur, con su propia literatura."
+   },
+   "source": "https://en.wikipedia.org/wiki/Tamil_cinema"
+  },
+  {
+   "id": "IN-te",
+   "country": "IN",
+   "langs": [
+    "te"
+   ],
+   "at": [
+    79.5,
+    16.8
+   ],
+   "minImdbVotes": 3000,
+   "minTmdbVotes": 25,
+   "fr": {
+    "name": "Télougou (Tollywood)",
+    "why": "Basé à Hyderabad. C'est le cinéma des grandes épopées d'action. En 2022, il a vendu plus de billets que tous les autres cinémas indiens."
+   },
+   "es": {
+    "name": "Telugu (Tollywood)",
+    "why": "Tiene su base en Hyderabad. Es el cine de las grandes epopeyas de acción. En 2022 vendió más entradas que cualquier otro cine indio."
+   },
+   "source": "https://en.wikipedia.org/wiki/Telugu_cinema"
+  },
+  {
+   "id": "IN-ml",
+   "country": "IN",
+   "langs": [
+    "ml"
+   ],
+   "at": [
+    76.3,
+    8.6
+   ],
+   "minImdbVotes": 3000,
+   "minTmdbVotes": 15,
+   "fr": {
+    "name": "Malayalam (Mollywood)",
+    "why": "Le cinéma du Kerala, à l'extrême sud. Il est réputé pour ses histoires réalistes, proches de la vie quotidienne."
+   },
+   "es": {
+    "name": "Malayalam (Mollywood)",
+    "why": "El cine de Kerala, en el extremo sur. Tiene fama por sus historias realistas, cercanas a la vida cotidiana."
+   },
+   "source": "https://en.wikipedia.org/wiki/Malayalam_cinema"
+  },
+  {
+   "id": "IN-bn",
+   "country": "IN",
+   "langs": [
+    "bn"
+   ],
+   "at": [
+    88,
+    23.5
+   ],
+   "minImdbVotes": 800,
+   "minTmdbVotes": 8,
+   "fr": {
+    "name": "Bengali",
+    "why": "Le cinéma de Kolkata. Dans les années 1950, il a lancé le cinéma parallèle, réaliste et loin des films commerciaux. Satyajit Ray en est le grand nom."
+   },
+   "es": {
+    "name": "Bengalí",
+    "why": "El cine de Calcuta. En los años cincuenta impulsó el cine paralelo, realista y alejado de las películas comerciales. Satyajit Ray es su gran nombre."
+   },
+   "source": "https://en.wikipedia.org/wiki/Cinema_of_West_Bengal"
+  },
+  {
+   "id": "IN-kn",
+   "country": "IN",
+   "langs": [
+    "kn"
+   ],
+   "at": [
+    75.8,
+    14.2
+   ],
+   "minImdbVotes": 2000,
+   "minTmdbVotes": 10,
+   "fr": {
+    "name": "Kannada (Sandalwood)",
+    "why": "Basé à Bangalore, dans le Karnataka. Son surnom vient du bois de santal, un produit célèbre de la région."
+   },
+   "es": {
+    "name": "Canarés (Sandalwood)",
+    "why": "Tiene su base en Bangalore, en Karnataka. Su apodo viene del sándalo, un producto famoso de la región."
+   },
+   "source": "https://en.wikipedia.org/wiki/Kannada_cinema"
+  },
+  {
+   "id": "IN-mr",
+   "country": "IN",
+   "langs": [
+    "mr"
+   ],
+   "at": [
+    76.5,
+    19
+   ],
+   "minImdbVotes": 800,
+   "minTmdbVotes": 8,
+   "fr": {
+    "name": "Marathi",
+    "why": "Le marathi est la langue du Maharashtra, l'État de Mumbai. Ce cinéma partage donc sa ville avec Bollywood, tout en racontant des histoires plus locales."
+   },
+   "es": {
+    "name": "Maratí",
+    "why": "El maratí es la lengua de Maharashtra, el estado de Bombay. Este cine comparte ciudad con Bollywood, pero cuenta historias más locales."
+   },
+   "source": "https://en.wikipedia.org/wiki/Marathi_cinema"
+  },
+  {
+   "id": "CN-zh",
+   "country": "CN",
+   "langs": [
+    "zh"
+   ],
+   "at": [
+    112,
+    34
+   ],
+   "minImdbVotes": 3000,
+   "minTmdbVotes": 60,
+   "fr": {
+    "name": "Mandarin",
+    "why": "Le mandarin est la langue officielle. C'est celle des grands studios de Chine continentale, dont les films doivent être approuvés par la censure avant de sortir."
+   },
+   "es": {
+    "name": "Mandarín",
+    "why": "El mandarín es la lengua oficial. Es la de los grandes estudios de la China continental, cuyas películas deben pasar la censura antes de estrenarse."
+   },
+   "source": "https://en.wikipedia.org/wiki/Cinema_of_China"
+  },
+  {
+   "id": "CN-bo",
+   "country": "CN",
+   "langs": [
+    "bo"
+   ],
+   "at": [
+    90,
+    31
+   ],
+   "minImdbVotes": 150,
+   "minTmdbVotes": 2,
+   "fr": {
+    "name": "Tibétain",
+    "why": "Longtemps, le Tibet a surtout été filmé par d'autres. Pema Tseden, mort en 2023, a ouvert la voie en Chine à des films entièrement en tibétain, comme Tharlo et Balloon."
+   },
+   "es": {
+    "name": "Tibetano",
+    "why": "Durante mucho tiempo, el Tíbet fue filmado sobre todo por otros. Pema Tseden, fallecido en 2023, abrió camino en China a películas íntegramente en tibetano, como Tharlo y Balloon."
+   },
+   "source": "https://en.wikipedia.org/wiki/Pema_Tseden"
+  },
+  {
+   "id": "ES-es",
+   "country": "ES",
+   "langs": [
+    "es"
+   ],
+   "at": [
+    -4,
+    39.5
+   ],
+   "minImdbVotes": 3000,
+   "minTmdbVotes": 100,
+   "fr": {
+    "name": "Castillan",
+    "why": "La langue majoritaire du cinéma espagnol, de Buñuel à Almodóvar."
+   },
+   "es": {
+    "name": "Castellano",
+    "why": "La lengua mayoritaria del cine español, de Buñuel a Almodóvar."
+   },
+   "source": "https://en.wikipedia.org/wiki/Cinema_of_Spain"
+  },
+  {
+   "id": "ES-ca",
+   "country": "ES",
+   "langs": [
+    "ca"
+   ],
+   "at": [
+    1.6,
+    41.8
+   ],
+   "minImdbVotes": 500,
+   "minTmdbVotes": 8,
+   "fr": {
+    "name": "Catalan",
+    "why": "La Catalogne tourne depuis 1897, mais le franquisme a interdit les films en catalan. Depuis son retour, ce cinéma a gagné de grands prix : Pa negre a reçu le Goya du meilleur film en 2011, et Alcarràs l'Ours d'or en 2022."
+   },
+   "es": {
+    "name": "Catalán",
+    "why": "Cataluña rueda desde 1897, pero el franquismo prohibió las películas en catalán. Desde su regreso, este cine ha ganado grandes premios: Pa negre recibió el Goya a la mejor película en 2011, y Alcarràs el Oso de Oro en 2022."
+   },
+   "source": "https://en.wikipedia.org/wiki/Cinema_of_Catalonia"
+  },
+  {
+   "id": "ES-eu",
+   "country": "ES",
+   "langs": [
+    "eu"
+   ],
+   "at": [
+    -2.4,
+    43.1
+   ],
+   "minImdbVotes": 400,
+   "minTmdbVotes": 6,
+   "fr": {
+    "name": "Basque",
+    "why": "Le basque n'est apparenté à aucune autre langue connue, et Franco l'avait interdit. Handia, tourné en basque, a gagné dix Goya."
+   },
+   "es": {
+    "name": "Euskera",
+    "why": "El euskera no está emparentado con ninguna otra lengua conocida, y Franco lo había prohibido. Handia, rodada en euskera, ganó diez Goya."
+   },
+   "source": "https://www.etxepare.eus/en/basque-cinema"
+  },
+  {
+   "id": "ES-gl",
+   "country": "ES",
+   "langs": [
+    "gl"
+   ],
+   "at": [
+    -8,
+    42.8
+   ],
+   "minImdbVotes": 300,
+   "minTmdbVotes": 4,
+   "fr": {
+    "name": "Galicien",
+    "why": "Une langue proche du portugais, parlée au nord-ouest. Le Novo Cinema Galego filme les paysages et la vie rurale de la côte atlantique. O Corno a gagné la Coquille d'or à Saint-Sébastien en 2023."
+   },
+   "es": {
+    "name": "Gallego",
+    "why": "Una lengua cercana al portugués, hablada en el noroeste. El Novo Cinema Galego filma los paisajes y la vida rural de la costa atlántica. O Corno ganó la Concha de Oro en San Sebastián en 2023."
+   },
+   "source": "https://www.tcd.ie/news_events/articles/2026/six-female-film-directors-celebrating-spains-linguistic-diversity-on-screen/"
+  },
+  {
+   "id": "BE-nl",
+   "country": "BE",
+   "langs": [
+    "nl"
+   ],
+   "at": [
+    4.3,
+    51.1
+   ],
+   "minImdbVotes": 1500,
+   "minTmdbVotes": 20,
+   "fr": {
+    "name": "Flandre (néerlandais)",
+    "why": "Le nord du pays parle néerlandais. Ses films ont un public local fidèle et passent souvent peu la frontière linguistique."
+   },
+   "es": {
+    "name": "Flandes (neerlandés)",
+    "why": "El norte del país habla neerlandés. Sus películas tienen un público local fiel y a menudo cruzan poco la frontera lingüística."
+   },
+   "source": "https://en.wikipedia.org/wiki/Cinema_of_Belgium"
+  },
+  {
+   "id": "BE-fr",
+   "country": "BE",
+   "langs": [
+    "fr"
+   ],
+   "at": [
+    5,
+    50.2
+   ],
+   "minImdbVotes": 1500,
+   "minTmdbVotes": 25,
+   "fr": {
+    "name": "Belgique francophone",
+    "why": "Wallonie et Bruxelles tournent en français, souvent en coproduction avec la France. Les frères Dardenne y filment la vie ouvrière autour de Liège."
+   },
+   "es": {
+    "name": "Bélgica francófona",
+    "why": "Valonia y Bruselas ruedan en francés, a menudo en coproducción con Francia. Los hermanos Dardenne filman allí la vida obrera en torno a Lieja."
+   },
+   "source": "https://en.wikipedia.org/wiki/Cinema_of_Belgium"
+  }
+ ]
+}

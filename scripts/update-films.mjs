@@ -44,7 +44,7 @@ async function loadImdb() {
   const map = new Map()
   for await (const line of createInterface({ input: Readable.fromWeb(res.body).pipe(createGunzip()) })) {
     const [id, note, votes] = line.split('\t')
-    if (Number(votes) >= 100) map.set(id, [Number(note), Number(votes)])
+    if (Number(votes) >= 10) map.set(id, [Number(note), Number(votes)])
   }
   if (!map.size) throw new Error('fichier IMDb vide')
   return map
@@ -68,9 +68,9 @@ function fromTmdb(d, country) {
   const v = d.videos?.results?.filter((x) => x.site === 'YouTube' && x.type === 'Trailer') ?? []
   return {
     id: d.imdb_id, imdbId: d.imdb_id, tmdbId: d.id, title: d.title, originalTitle: d.original_title,
-    year: Number(d.release_date?.slice(0, 4)) || null, country, countries: [...new Set([country, ...(d.origin_country ?? []).filter((o) => isoCodes.includes(o))])], genres: d.genres.map((g) => g.name),
+    year: Number(d.release_date?.slice(0, 4)) || null, country, countries: originsOf(d, country), genres: d.genres.map((g) => g.name),
     runtime: d.runtime || null, director: crew('Director'), cinematographer: crew('Director of Photography'),
-    poster: d.poster_path, trailer: (v.find((x) => x.official) ?? v[0])?.key ?? null, synopsis: d.overview || '',
+    lang: d.original_language, poster: d.poster_path, trailer: (v.find((x) => x.official) ?? v[0])?.key ?? null, synopsis: d.overview || '',
     wikidataId: d.external_ids?.wikidata_id || null,
     es: { title: es?.title || d.title, synopsis: es?.overview || '', facts: [], watch: [] },
   }
@@ -81,11 +81,14 @@ const wikidata = (ids, props, extra = {}) => json(`https://www.wikidata.org/w/ap
 const chunks = (list, n = 50) => Array.from({ length: Math.ceil(list.length / n) }, (_, i) => list.slice(i * n, i * n + n))
 
 const isoCodes = []
+// Pays d'origine dans l'ordre de TMDB : le premier est le principal.
+const originsOf = (d, country) => [...new Set([...(d.origin_country ?? []).filter((o) => isoCodes.includes(o)), country])]
 const base = JSON.parse(await readFile(FILE, 'utf8'))
 const countries = JSON.parse(await readFile(new URL('../config/countries.json', import.meta.url), 'utf8'))
 const AWARDS = JSON.parse(await readFile(new URL('../config/awards.json', import.meta.url), 'utf8'))
 const rejects = JSON.parse(await readFile(REJECTS_FILE, 'utf8'))
 isoCodes.push(...countries.map((c) => c.code))
+const { cultures } = JSON.parse(await readFile(new URL('../config/cultures.json', import.meta.url), 'utf8'))
 const films = new Map(base.films.map((f) => [f.id, f]))
 const errors = []
 const attempt = async (label, fn) => { try { return await fn() } catch (e) { errors.push(`${label} : ${e.message}`); return null } }
@@ -98,11 +101,12 @@ for (const f of [...films.values()].filter((f) => !f.tmdbId)) await attempt(f.ti
   Object.assign(f, { tmdbId: d.tmdbId, poster: d.poster, trailer: d.trailer })
 })
 
-// Tous les pays d'origine de chaque film, pour le retrouver depuis chacun d'eux.
+// Tous les pays d'origine de chaque film, et sa langue.
 for (const f of films.values()) f.countries ??= null
-await pool([...films.values()].filter((f) => !f.countries && f.tmdbId), (f) => attempt(f.title, async () => {
+await pool([...films.values()].filter((f) => !f.lang && f.tmdbId), (f) => attempt(f.title, async () => {
   const d = await tmdb(`/movie/${f.tmdbId}`)
-  f.countries = [...new Set([f.country, ...(d.origin_country ?? []).filter((o) => isoCodes.includes(o))])]
+  f.countries = [...new Set([...originsOf(d, f.country), ...(f.countries ?? [])])]
+  f.lang = d.original_language
 }))
 for (const f of films.values()) f.countries ??= [f.country]
 const imdb = await attempt('Notes IMDb', loadImdb)
@@ -136,21 +140,28 @@ const known = new Map([...films.values()].flatMap((f) => [[f.id, f], [f.tmdbId, 
 const skip = (key) => known.has(key) || !isStale(rejects[key], 120)
 const isMain = (c) => c.pages >= 4
 const add = (f, code) => { if (f && !f.countries.includes(code)) f.countries.push(code) }
-const candidates = new Map(countries.map((c) => [c.code, []]))
+// Une cible est un pays, ou un cinéma régional (config/cultures.json).
+const isCulture = (f, c) => f.countries[0] === c.country && c.langs.includes(f.lang)
+const inTarget = (f, t) => (t.langs ? isCulture(f, t) : f.countries.includes(t.code))
+const keyOf = (t) => t.id ?? t.code
+const targets = [...cultures, ...countries]
+const size = (t) => [...films.values()].filter((f) => inTarget(f, t)).length
+const candidates = new Map(targets.map((t) => [keyOf(t), []]))
 const seen = new Set()
 
-async function consider(tmdbId, wanted, awarded) {
-  if (!tmdbId || seen.has(tmdbId) || skip(tmdbId)) return
+async function consider(tmdbId, wanted, awarded, force = false) {
+  if (!tmdbId || seen.has(tmdbId) || (force ? known.has(tmdbId) : skip(tmdbId))) return
   seen.add(tmdbId)
   const d = await details(tmdbId)
   const c = wanted ?? byCode.get(d.origin_country?.find((o) => byCode.has(o)))
+  if (wanted?.langs && byCode.get((d.origin_country ?? [])[0])?.code !== wanted.country) { seen.delete(tmdbId); return }
   if (!d.imdb_id || !c) { rejects[tmdbId] = today; return }
   if (films.has(d.imdb_id)) return
   const r = await quickRatings(d.imdb_id)
   if (!r) { if (imdb) rejects[tmdbId] = today; return }
   // Sous 7 sur IMDb, un bon score Rotten Tomatoes peut suffire : on le demande à OMDb.
   if (imdb && r.imdb >= 6 && r.imdb < 7 && r.imdbVotes >= c.minImdbVotes && omdbCalls < OMDB_MAX / 3) r.rt = (await attempt(`OMDb ${d.imdb_id}`, () => ratings(d.imdb_id)))?.rt ?? null
-  candidates.get(c.code).push({ f: fromTmdb(d, c.code), r, awarded })
+  candidates.get(keyOf(c)).push({ f: fromTmdb(d, c.country ?? c.code), r, awarded })
 }
 
 const ranked = [...awards].filter(([id]) => !skip(id)).sort((a, b) => b[1].filter((x) => x.won).length - a[1].filter((x) => x.won).length)
@@ -160,24 +171,33 @@ await pool([...awarded], (id) => attempt(`Film ${id}`, async () => {
   if (hit) await consider(hit.id, null, true)
   else rejects[id] = today
 }))
-await pool(countries.filter((c) => isStale(searched[c.code], isMain(c) ? 6 : 30)), (c) => attempt(c.name, async () => {
-  for (let page = 1; page <= c.pages; page++) {
-    const r = await tmdb('/discover/movie', { with_origin_country: c.code, sort_by: isMain(c) ? 'vote_average.desc' : 'vote_count.desc', 'vote_count.gte': c.minTmdbVotes, 'with_runtime.gte': 50, include_adult: 'false', page })
+// Les cinémas régionaux d'abord : leurs seuils sont plus bas que ceux du pays entier.
+async function search(t) {
+  const key = keyOf(t), empty = !size(t)
+  if (!empty && !isStale(searched[key], isMain(t) ? 6 : 30)) return
+  // Première recherche, ou rien trouvé : on redonne leur chance aux films déjà refusés.
+  const force = empty || !searched[key]
+  for (let page = 1; page <= (t.pages ?? 3); page++) {
+    const r = await tmdb('/discover/movie', {
+      with_origin_country: t.country ?? t.code, ...(t.langs && { with_original_language: t.langs.join('|') }),
+      sort_by: isMain(t) ? 'vote_average.desc' : 'vote_count.desc', 'vote_count.gte': empty ? 1 : t.minTmdbVotes, 'with_runtime.gte': 50, include_adult: 'false', page,
+    })
     for (const m of r.results) {
-      if (known.has(m.id)) add(known.get(m.id), c.code)
-      else await attempt(`Film ${m.id}`, () => consider(m.id, c, false))
+      if (known.has(m.id)) add(known.get(m.id), t.country ?? t.code)
+      else await attempt(`Film ${m.id}`, () => consider(m.id, t, false, force))
     }
     if (page >= r.total_pages) break
   }
-  searched[c.code] = today
-}))
-for (const c of countries) {
-  const list = candidates.get(c.code)
-  const have = [...films.values()].filter((f) => f.countries.includes(c.code)).length
-  const chosen = pickBest(list, c, have, isMain(c) ? 100 : 25)
+  searched[key] = today
+}
+await pool(cultures, (t) => attempt(t.id, () => search(t)))
+await pool(countries, (t) => attempt(t.name, () => search(t)))
+for (const t of targets) {
+  const list = candidates.get(keyOf(t))
+  const chosen = pickBest(list, t, size(t), isMain(t) ? 100 : 25)
   for (const { f, r, awarded } of list) {
-    if (films.has(f.id)) add(films.get(f.id), c.code)
-    else if (chosen.some((x) => x.f === f)) films.set(f.id, { ...f, ...r, ratingsAt: r.rt == null ? null : today, facts: [], watch: [], awards: awardsOf(f), source: null })
+    if (films.has(f.id)) add(films.get(f.id), t.country ?? t.code)
+    else if (chosen.some((x) => x.f === f)) { films.set(f.id, { ...f, ...r, ratingsAt: r.rt == null ? null : today, facts: [], watch: [], awards: awardsOf(f), source: null }); delete rejects[f.id]; delete rejects[f.tmdbId] }
     else rejects[f.tmdbId] = rejects[f.id] = today // revu dans 120 jours
   }
 }
@@ -209,6 +229,7 @@ const demo = !list.some((f) => f.imdb)
 await writeFile(FILE, `{"updatedAt":"${today}","demo":${demo},"searched":${JSON.stringify(searched)},"films":[\n${list.map((f) => JSON.stringify(f)).join(',\n')}\n]}\n`)
 await writeFile(REJECTS_FILE, JSON.stringify(rejects, null, 0).replaceAll(',', ',\n') + '\n')
 const covered = countries.filter((c) => list.some((f) => f.countries.includes(c.code)))
+console.log(cultures.map((c) => `${c.fr.name} ${size(c)}`).join(', '))
 console.log(`${covered.length} pays sur ${countries.length} avec au moins un film`)
 console.log(`${list.length} films (${list.length - base.films.length} nouveaux), dont ${list.filter((f) => f.awards?.length).length} primés ou nommés, ${omdbCalls} appels OMDb, ${errors.length} erreurs`)
 errors.slice(0, 20).forEach((e) => console.log(' -', e))
