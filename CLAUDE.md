@@ -22,6 +22,9 @@ App web de découverte de films du monde : carte, filtres, fiches avec fun facts
 - Prix (`config/awards.json`) : gagnants et nommés viennent de Wikidata. Un film primé ou nommé passe avec 6,5 sur IMDb et moitié moins de votes. Chaque prix est toujours affiché avec son explication, en français et en espagnol.
 - `data/ecartes.json` : films déjà examinés et refusés, revus après 120 jours. Ça économise la limite OMDb.
 
+- Suggestions (`src/taste.ts`, page « Pour toi ») : notes de 1 à 10 dans `cineterra.v1`, similarité entre films (style, pays, cinéma régional, époque, équipe), tout dans le navigateur.
+- Incontournables : 5 meilleurs films par pays ou cinéma régional (note pondérée par les votes) et grands prix à 7,3 et plus. C'est la vue par défaut d'Explorer.
+
 ## Règles
 - Aucun service payant : ne pas ajouter d'appel à une API d'IA (Claude ou autre). Olivier ne veut rien payer.
 - Aucun fun fact sans source. Les 20 premiers films ont des textes écrits d'après Wikipédia ; les suivants reçoivent des faits de Wikidata.

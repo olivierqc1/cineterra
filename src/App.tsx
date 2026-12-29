@@ -2,14 +2,16 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { awardInfo, COUNTRIES, countriesOf, countryName, cultureIntro, cultureLinks, cultureOf, CULTURES, culturesIn, cultureText, isDiscovery, plain, filmTitle, loadFilms, useHash, useSaved, useSetting, topAward, type Data, type Film } from './lib'
 import { factType, genreName, lang, plural, saveLang, t, type Lang } from './i18n'
 import { lessonsIn, type Lesson } from './data/lessons'
+import ForYou, { Rate } from './ForYou'
 import Poster from './Poster'
+import { essentials, solid, Taste } from './taste'
 import WorldMap, { regionName, regionOf, REGIONS, type Region } from './WorldMap'
 
 const PAGE = 24
 const films_ = (n: number) => plural(n, t('film', 'película'), t('films', 'películas'))
 const note = (f: Film) => (f.imdb ? `IMDb ${f.imdb.toFixed(1).replace('.', ',')}` : f.rt != null ? `RT ${f.rt} %` : '')
 
-function Card({ film, seen, onSeen }: { film: Film; seen: boolean; onSeen?: () => void }) {
+function Card({ film, seen, onSeen, why }: { film: Film; seen: boolean; onSeen?: () => void; why?: string }) {
   const top = topAward(film)
   const badge = top && awardInfo(top.id)?.[lang === 'es' ? 'badgeEs' : 'badge'][top.won ? 'won' : 'nominated']
   const culture = cultureOf(film)
@@ -20,6 +22,7 @@ function Card({ film, seen, onSeen }: { film: Film; seen: boolean; onSeen?: () =
       <b>{filmTitle(film)}</b>
       <span>{culture ? `${countryName(culture.country)} (${cultureText(culture).name.split(' (')[0]})` : countryName(countriesOf(film)[0])}, {film.year}</span>
       <span className="note">{note(film)}{seen && ` · ${t('Vu', 'Vista')}`}</span>
+      {why && <span className="because">{why}</span>}
       {isDiscovery(film) && <span className="prize">{t('Découverte : peu de votes', 'Descubrimiento: pocos votos')}</span>}
       {badge && <span className={top.won ? 'prize won' : 'prize'}>{badge}</span>}
     </a>
@@ -36,6 +39,7 @@ type Filters = { country: string; culture: string; genre: string; decade: string
 
 function Explore({ data, seen, toggle, f, set }: { data: Data; seen: string[]; toggle: ReturnType<typeof useSaved>['toggle']; f: Filters; set: (f: Filters) => void }) {
   const [hide, setHide] = useSetting('cineterra.masquer', 'oui')
+  const [level, setLevel] = useSetting('cineterra.selection', 'top')
   const [last, setLast] = useState<Film | null>(null)
   const [limit, setLimit] = useState(PAGE)
   const [region, setRegion] = useState<Region | null>(regionOf(f.country) ?? null)
@@ -51,10 +55,12 @@ function Explore({ data, seen, toggle, f, set }: { data: Data; seen: string[]; t
     .sort((a, b) => Number(lit.has(b.code)) - Number(lit.has(a.code)) || countryName(a.code).localeCompare(countryName(b.code), lang))
   const genres = useMemo(() => [...new Set(data.films.flatMap((x) => x.genres))].sort((a, b) => genreName(a).localeCompare(genreName(b), lang)), [data, lang])
   const decades = useMemo(() => [...new Set(data.films.flatMap((x) => (x.year ? [Math.floor(x.year / 10) * 10] : [])))].sort((a, b) => b - a), [data])
-  const score = (x: Film) => Math.max((x.imdb ?? 0) * 10, x.imdb ? 0 : x.rt ?? 0)
-  const match = data.films
+  const top = useMemo(() => essentials(data.films), [data])
+  const wide = data.films
     .filter((x) => (!f.country || countriesOf(x).includes(f.country)) && (!f.culture || cultureOf(x)?.id === f.culture) && (!f.genre || x.genres.includes(f.genre)) && (!f.prize || x.awards?.some((a) => a.won || f.prize === 'tous')) && (!f.decade || (x.year && Math.floor(x.year / 10) * 10 === +f.decade)))
-    .sort((a, b) => (f.sort === 'rt' ? (b.rt ?? 0) - (a.rt ?? 0) : f.sort === 'new' ? (b.year ?? 0) - (a.year ?? 0) : score(b) - score(a)))
+    .sort((a, b) => (f.sort === 'rt' ? (b.rt ?? 0) - (a.rt ?? 0) : f.sort === 'new' ? (b.year ?? 0) - (a.year ?? 0) : solid(b) - solid(a)))
+  const best = wide.filter((x) => top.has(x.id))
+  const match = level === 'top' && best.length ? best : wide
   const list = hide === 'oui' ? match.filter((x) => !seen.includes(x.id)) : match
   const hidden = match.length - list.length
   const mark = (x: Film) => { setLast(seen.includes(x.id) ? null : x); toggle('seen', x.id) }
@@ -103,6 +109,10 @@ function Explore({ data, seen, toggle, f, set }: { data: Data; seen: string[]; t
         </div>
         <button className="main" onClick={surprise} disabled={!list.length}>{t('Surprends-moi', 'Sorpréndeme')}</button>
         <h2 ref={results}>{films_(list.length)}{f.country && `, ${chosen ? cultureText(chosen).name : countryName(f.country)}`}</h2>
+        <div className="row" role="group" aria-label={t('Sélection', 'Selección')}>
+          <button aria-pressed={match === best} disabled={!best.length} onClick={() => setLevel('top')}>{t('Incontournables', 'Imprescindibles')} ({best.length})</button>
+          <button aria-pressed={match === wide} onClick={() => setLevel('all')}>{t('Tous les films', 'Todas')} ({wide.length})</button>
+        </div>
         {data.demo && <p className="small">{t('Sélection de départ. Les notes IMDb et les affiches arriveront bientôt.', 'Selección inicial. Las notas de IMDb y los carteles llegarán pronto.')}</p>}
         <label className="check"><input id="hide" type="checkbox" checked={hide === 'oui'} onChange={(e) => setHide(e.target.checked ? 'oui' : 'non')} />{t('Masquer les films déjà vus', 'Ocultar las que ya he visto')}{hidden > 0 && ` (${hidden})`}</label>
         {!list.length && <p>{hidden ? t('Tu as déjà tout vu ici.', 'Aquí ya lo has visto todo.') : f.country && !count.get(f.country) ? (data.searched?.[f.country] ? t('Aucun film avec une note correcte n’est répertorié pour ce pays. Essaie un pays voisin.', 'No hay ninguna película registrada con una nota correcta de este país. Prueba con un país vecino.') : t('Les films de ce pays arrivent à la prochaine mise à jour.', 'Las películas de este país llegarán con la próxima actualización.')) : t('Aucun film ne correspond.', 'Ninguna película coincide.')} {active && <button className="link" onClick={() => change({ country: '', culture: '', genre: '', decade: '', prize: '' })}>{t('Effacer les filtres', 'Borrar los filtros')}</button>}</p>}
@@ -114,15 +124,13 @@ function Explore({ data, seen, toggle, f, set }: { data: Data; seen: string[]; t
   )
 }
 
-function FilmPage({ film, films, saved, toggle }: { film: Film; films: Film[] } & Pick<ReturnType<typeof useSaved>, 'saved' | 'toggle'>) {
+function FilmPage({ film, saved, toggle, rate, taste }: { film: Film; taste: Taste } & Pick<ReturnType<typeof useSaved>, 'saved' | 'toggle' | 'rate'>) {
   const es = lang === 'es' ? film.es : undefined
   const c = es ?? { title: film.title, synopsis: film.synopsis, facts: film.facts.map((x) => x.text), watch: film.watch }
   const seen = saved.seen.includes(film.id), later = saved.later.includes(film.id)
   const culture = cultureOf(film)
   const lesson = lessonsIn(lang).find((l) => l.films.includes(film.id))
-  const near = films.filter((x) => x.id !== film.id && !saved.seen.includes(x.id))
-    .map((x) => ({ x, s: x.genres.filter((g) => film.genres.includes(g)).length + (countriesOf(x).some((c) => countriesOf(film).includes(c)) ? 2 : 0) }))
-    .sort((a, b) => b.s - a.s).slice(0, 4)
+  const near = taste.near(film.id, new Set(saved.seen))
   const q = encodeURIComponent(`${film.originalTitle} ${film.year ?? ''} trailer`)
   return (
     <article className="wrap film">
@@ -146,6 +154,7 @@ function FilmPage({ film, films, saved, toggle }: { film: Film; films: Film[] } 
       {isDiscovery(film) && <p className="small">{t(`Découverte : seulement ${film.imdbVotes} votes sur IMDb. La note n’est pas encore fiable.`, `Descubrimiento: solo ${film.imdbVotes} votos en IMDb. La nota aún no es fiable.`)}</p>}
       <p className="syn">{c.synopsis || t('Pas encore de résumé en français.', 'Todavía no hay resumen en español.')}</p>
       <p className="small">{film.director && <>{t('Réalisation :', 'Dirección:')} {film.director}. </>}{film.cinematographer && <>{t('Image :', 'Fotografía:')} {film.cinematographer}.</>}</p>
+      <div className="mynote"><b>{saved.ratings[film.id] ? t(`Ta note : ${saved.ratings[film.id]} sur 10`, `Tu nota: ${saved.ratings[film.id]} de 10`) : t('Ta note', 'Tu nota')}</b><Rate value={saved.ratings[film.id]} label={t('Ta note sur 10', 'Tu nota de 1 a 10')} onRate={(n) => rate(film.id, n)} /></div>
       <p className="links">
         <a target="_blank" rel="noopener" href={film.trailer ? `https://www.youtube.com/watch?v=${film.trailer}` : `https://www.youtube.com/results?search_query=${q}`}>{t('Bande-annonce', 'Tráiler')}</a>
         <a target="_blank" rel="noopener" href={`https://letterboxd.com/imdb/${film.imdbId}`}>Letterboxd</a>
@@ -170,7 +179,7 @@ function FilmPage({ film, films, saved, toggle }: { film: Film; films: Film[] } 
       {culture && <section><CultureWhy c={culture} /></section>}
       {c.watch.length > 0 && <section className="look"><h2>{es ? 'Fíjate mientras la ves' : 'À remarquer en regardant'}</h2><ul>{c.watch.map((x) => <li key={x}>{x}</li>)}</ul></section>}
       {lesson && <p><a href={`#lecon-${lesson.id}`}>{t('Leçon liée :', 'Lección relacionada:')} {lesson.title}</a></p>}
-      {near.length > 0 && <section><h2>{t('Dans le même esprit', 'En la misma línea')}</h2><div className="grid">{near.map(({ x }) => <Card key={x.id} film={x} seen={false} />)}</div></section>}
+      {near.length > 0 && <section><h2>{t('Dans le même esprit', 'En la misma línea')}</h2><div className="grid">{near.map((x) => <Card key={x.id} film={x} seen={false} />)}</div></section>}
     </article>
   )
 }
@@ -246,21 +255,23 @@ export default function App() {
   const hash = useHash()
   const store = useSaved()
   useEffect(() => { loadFilms().then(setData, () => setError(true)) }, [])
+  const taste = useMemo(() => data && new Taste(data.films), [data])
   const lessonId = hash.startsWith('lecon-') ? hash.slice(6) : ''
   useEffect(() => { if (lessonId && data) document.getElementById(lessonId)?.scrollIntoView() }, [lessonId, data])
 
   const film = data?.films.find((f) => `film-${f.id}` === hash)
-  const tab = lessonId || hash === 'apprendre' ? 'apprendre' : hash === 'passeport' ? 'passeport' : 'explorer'
+  const tab = lessonId || hash === 'apprendre' ? 'apprendre' : hash === 'passeport' ? 'passeport' : hash === 'pour-toi' ? 'pour-toi' : 'explorer'
   return (
     <>
       <header><a href="#explorer" className="logo">CineTerra</a>
-        <nav>{[['explorer', t('Explorer', 'Explorar')], ['apprendre', t('Apprendre', 'Aprender')], ['passeport', t('Passeport', 'Pasaporte')]].map(([id, name]) => <a key={id} href={`#${id}`} aria-current={tab === id ? 'page' : undefined}>{name}</a>)}</nav>
+        <nav>{[['explorer', t('Explorer', 'Explorar')], ['pour-toi', t('Pour toi', 'Para ti')], ['apprendre', t('Apprendre', 'Aprender')], ['passeport', t('Passeport', 'Pasaporte')]].map(([id, name]) => <a key={id} href={`#${id}`} aria-current={tab === id ? 'page' : undefined}>{name}</a>)}</nav>
         <div className="lang" role="group" aria-label={t('Langue', 'Idioma')}>{([['fr', 'FR', 'Français'], ['es', 'ES', 'Español']] as const).map(([k, n, full]) => <button key={k} lang={k} aria-label={full} aria-pressed={lang === k} onClick={() => pickLang(k)}>{n}</button>)}</div>
       </header>
       <main>
         {error && <p className="wrap">{t('Les films ne se chargent pas. Recharge la page.', 'Las películas no se cargan. Recarga la página.')}</p>}
         {!data && !error && <p className="wrap">{t('Chargement des films…', 'Cargando las películas…')}</p>}
-        {data && (film ? <FilmPage key={film.id} film={film} films={data.films} saved={store.saved} toggle={store.toggle} />
+        {data && (film ? <FilmPage key={film.id} film={film} saved={store.saved} toggle={store.toggle} rate={store.rate} taste={taste!} />
+          : tab === 'pour-toi' ? <ForYou films={data.films} taste={taste!} ratings={store.saved.ratings} seen={store.saved.seen} later={store.saved.later} onRate={store.rate} card={(f, why) => <Card film={f} seen={store.saved.seen.includes(f.id)} why={why} />} />
           : tab === 'apprendre' ? <section className="wrap learn"><h1>{t('Apprends à regarder', 'Aprende a mirar')}</h1><p>{t('Six courants, ce qui les rend uniques et les films pour commencer.', 'Seis corrientes, lo que las hace únicas y las películas para empezar.')}</p>{lessonsIn(lang).map((l, i) => <LessonBlock key={l.id + lessonId} l={l} films={data.films} seen={store.saved.seen} open={lessonId ? l.id === lessonId : i === 0} />)}</section>
           : tab === 'passeport' ? <Passport films={data.films} saved={store.saved} restore={store.restore} />
           : <Explore data={data} seen={store.saved.seen} toggle={store.toggle} f={filters} set={setFilters} />)}

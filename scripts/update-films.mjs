@@ -70,7 +70,7 @@ function fromTmdb(d, country) {
     id: d.imdb_id, imdbId: d.imdb_id, tmdbId: d.id, title: d.title, originalTitle: d.original_title,
     year: Number(d.release_date?.slice(0, 4)) || null, country, countries: originsOf(d, country), genres: d.genres.map((g) => g.name),
     runtime: d.runtime || null, director: crew('Director'), cinematographer: crew('Director of Photography'),
-    lang: d.original_language, poster: d.poster_path, trailer: (v.find((x) => x.official) ?? v[0])?.key ?? null, synopsis: d.overview || '',
+    lang: d.original_language, sorted: 1, poster: d.poster_path, trailer: (v.find((x) => x.official) ?? v[0])?.key ?? null, synopsis: d.overview || '',
     wikidataId: d.external_ids?.wikidata_id || null,
     es: { title: es?.title || d.title, synopsis: es?.overview || '', facts: [], watch: [] },
   }
@@ -81,8 +81,13 @@ const wikidata = (ids, props, extra = {}) => json(`https://www.wikidata.org/w/ap
 const chunks = (list, n = 50) => Array.from({ length: Math.ceil(list.length / n) }, (_, i) => list.slice(i * n, i * n + n))
 
 const isoCodes = []
-// Pays d'origine dans l'ordre de TMDB : le premier est le principal.
-const originsOf = (d, country) => [...new Set([...(d.origin_country ?? []).filter((o) => isoCodes.includes(o)), country])]
+// Pays d'origine, le principal en premier.
+// TMDB range souvent les coproductions par ordre alphabétique : le pays du premier producteur passe devant.
+const originsOf = (d, country) => {
+  const all = [...new Set([...(d.origin_country ?? []).filter((o) => isoCodes.includes(o)), country])]
+  const main = d.production_companies?.map((c) => c.origin_country).find((o) => all.includes(o))
+  return main ? [main, ...all.filter((o) => o !== main)] : all
+}
 const base = JSON.parse(await readFile(FILE, 'utf8'))
 const countries = JSON.parse(await readFile(new URL('../config/countries.json', import.meta.url), 'utf8'))
 const AWARDS = JSON.parse(await readFile(new URL('../config/awards.json', import.meta.url), 'utf8'))
@@ -103,10 +108,11 @@ for (const f of [...films.values()].filter((f) => !f.tmdbId)) await attempt(f.ti
 
 // Tous les pays d'origine de chaque film, et sa langue.
 for (const f of films.values()) f.countries ??= null
-await pool([...films.values()].filter((f) => !f.lang && f.tmdbId), (f) => attempt(f.title, async () => {
+await pool([...films.values()].filter((f) => f.sorted !== 1 && f.tmdbId), (f) => attempt(f.title, async () => {
   const d = await tmdb(`/movie/${f.tmdbId}`)
   f.countries = [...new Set([...originsOf(d, f.country), ...(f.countries ?? [])])]
   f.lang = d.original_language
+  f.sorted = 1 // pays principal vérifié
 }))
 for (const f of films.values()) f.countries ??= [f.country]
 const imdb = await attempt('Notes IMDb', loadImdb)
@@ -154,7 +160,7 @@ async function consider(tmdbId, wanted, awarded, force = false) {
   seen.add(tmdbId)
   const d = await details(tmdbId)
   const c = wanted ?? byCode.get(d.origin_country?.find((o) => byCode.has(o)))
-  if (wanted?.langs && byCode.get((d.origin_country ?? [])[0])?.code !== wanted.country) { seen.delete(tmdbId); return }
+  if (wanted?.langs && originsOf(d, wanted.country)[0] !== wanted.country) { seen.delete(tmdbId); return }
   if (!d.imdb_id || !c) { rejects[tmdbId] = today; return }
   if (films.has(d.imdb_id)) return
   const r = await quickRatings(d.imdb_id)
