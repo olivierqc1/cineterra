@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { genreName, t } from './i18n'
 import { countriesOf, filmTitle, type Film } from './lib'
+import MaxTime, { fits } from './MaxTime'
 import { PERIODS, periodOf, regionOfFilm, solid, varied, type Ratings, type Scored, type Taste } from './taste'
 import { regionName, REGIONS } from './WorldMap'
 
@@ -16,9 +17,9 @@ export function Rate({ value, onRate, label }: { value?: number; onRate: (n: num
 
 const periodName = (i: number) => i === 0 ? t('Avant 1960', 'Antes de 1960') : i === PERIODS.length - 1 ? t('Depuis 2020', 'Desde 2020') : i > 2 ? t(`Années ${PERIODS[i][0]}`, `Años ${PERIODS[i][0]}`) : `${PERIODS[i][0]}-${PERIODS[i][1]}`
 
-type Props = { films: Film[]; taste: Taste; ratings: Ratings; seen: string[]; later: string[]; onRate: (id: string, n: number) => void; card: (f: Film, note?: string) => React.ReactNode }
+type Props = { max: number; onMax: (n: number) => void; films: Film[]; taste: Taste; ratings: Ratings; seen: string[]; later: string[]; onRate: (id: string, n: number) => void; card: (f: Film, note?: string) => React.ReactNode }
 
-export default function ForYou({ films, taste, ratings, seen, later, onRate, card }: Props) {
+export default function ForYou({ max, onMax, films, taste, ratings, seen, later, onRate, card }: Props) {
   const [axis, setAxis] = useState<'place' | 'time'>('place')
   const [cell, setCell] = useState<{ genre: string; col: number } | null>(null)
   const [passed, setPassed] = useState<string[]>([])
@@ -32,7 +33,7 @@ export default function ForYou({ films, taste, ratings, seen, later, onRate, car
   }, [films])
   const toRate = [...seen.flatMap((id) => byId.get(id) ?? []), ...starters].filter((f, i, all) => !ratings[f.id] && !passed.includes(f.id) && all.indexOf(f) === i).slice(0, 4)
 
-  const scored = useMemo(() => count >= NEEDED ? taste.scores(ratings, new Set([...seen, ...Object.keys(ratings)])) : [], [taste, ratings, seen, count])
+  const scored = useMemo(() => count >= NEEDED ? taste.scores(ratings, new Set([...seen, ...Object.keys(ratings)])).filter((x) => fits(x.film, max)) : [], [taste, ratings, seen, count, max])
   const colOf = (f: Film) => axis === 'time' ? periodOf(f) : REGIONS.indexOf(regionOfFilm(f) as never)
   const cols = axis === 'time' ? PERIODS.map((_, i) => periodName(i)) : REGIONS.map((r) => r === 'north' ? t('Am. Nord', 'Am. Norte') : r === 'south' ? t('Am. Sud', 'Am. Sur') : regionName(r))
 
@@ -61,6 +62,7 @@ export default function ForYou({ films, taste, ratings, seen, later, onRate, car
         : <p>{t(`D'après tes ${count} notes. Plus tu notes, plus c'est précis.`, `Según tus ${count} notas. Cuantas más pongas, más preciso será.`)}</p>}
 
       {count >= NEEDED && <>
+        <MaxTime value={max} onChange={onMax} />
         <h2>{t('Ta matrice de goûts', 'Tu matriz de gustos')}</h2>
         <div className="row" role="group" aria-label={t('Colonnes de la matrice', 'Columnas de la matriz')}>
           <button aria-pressed={axis === 'place'} onClick={() => { setAxis('place'); setCell(null) }}>{t('Style et région', 'Estilo y región')}</button>
